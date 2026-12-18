@@ -1,0 +1,37 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "IsingOrderedPhase",
+  "definition_names": [],
+  "theorem_names": [
+    "IsingOrderedPhase.lemma_2_1_b_axial",
+    "IsingOrderedPhase.cor_2_3",
+    "IsingOrderedPhase.prop_2_10_ii",
+    "IsingOrderedPhase.prop_2_10_i_lattice",
+    "IsingOrderedPhase.prop_2_11",
+    "IsingOrderedPhase.rem_2_12",
+    "IsingOrderedPhase.thm_2_14",
+    "IsingOrderedPhase.thm_2_14_lattice",
+    "IsingOrderedPhase.sec_6_1_lower",
+    "IsingOrderedPhase.sec_6_1_arm_lower",
+    "IsingOrderedPhase.sec_6_2_pressure",
+    "IsingOrderedPhase.thm_1_1_i",
+    "IsingOrderedPhase.thm_1_1_i_lattice",
+    "IsingOrderedPhase.thm_1_1_i_deep",
+    "IsingOrderedPhase.thm_1_1_i_deepest",
+    "IsingOrderedPhase.thm_1_1_ii",
+    "IsingOrderedPhase.thm_1_1_ii_arms",
+    "IsingOrderedPhase.thm_1_1_ii_crossover",
+    "IsingOrderedPhase.thm_1_1_iii",
+    "IsingOrderedPhase.thm_1_1_iii_exponents",
+    "IsingOrderedPhase.hypotheses_consistent",
+    "IsingOrderedPhase.lattice_hypotheses_consistent",
+    "IsingOrderedPhase.deep_hypotheses_consistent",
+    "IsingOrderedPhase.excess_hypotheses_consistent"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
