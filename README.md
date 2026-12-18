@@ -1,15 +1,15 @@
 # The Spontaneous Magnetization of the 3D Ising Model Vanishes with Exponent Δ/(3−E)
 
 **Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Version:** `v2` (First version: December 17, 2026; This version: December 18, 2026 UTC)  
-**Preprint:** [Zenodo (`v2`): 10.5281/zenodo.25368701](https://doi.org/10.5281/zenodo.25368701) · [Zenodo (`v1`): 10.5281/zenodo.25367928](https://doi.org/10.5281/zenodo.25367928) · [latest version: 10.5281/zenodo.25367927](https://doi.org/10.5281/zenodo.25367927)  
-**Lean 4 formalization (`v2`):** https://github.com/david44hello/paper_3d-ising-ordered-magnetization/tree/v2/lean
+**Version:** `v3` (First version: December 17, 2026; This version: December 18, 2026 UTC)  
+**Preprint:** [Zenodo (`v3`): 10.5281/zenodo.25388306](https://doi.org/10.5281/zenodo.25388306) · [Zenodo (`v2`): 10.5281/zenodo.25368701](https://doi.org/10.5281/zenodo.25368701) · [Zenodo (`v1`): 10.5281/zenodo.25367928](https://doi.org/10.5281/zenodo.25367928) · [latest version: 10.5281/zenodo.25367927](https://doi.org/10.5281/zenodo.25367927)  
+**Lean 4 formalization (`v3`):** https://github.com/david44hello/paper_3d-ising-ordered-magnetization/tree/v3/lean
 
-[Read the v2 paper](paper/3d_ising_ordered_magnetization_v2.pdf) · [v2 LaTeX source](paper/3d_ising_ordered_magnetization_v2.tex)
+[Read the v3 paper](paper/3d_ising_ordered_magnetization_v3.pdf) · [v3 LaTeX source](paper/3d_ising_ordered_magnetization_v3.tex)
 
 ## Abstract
 
-Building on the recent construction of the critical three-dimensional Ising conformal field theory, we prove that the spontaneous magnetization of the zero-field nearest-neighbor Ising ferromagnet on the cubic lattice vanishes at the Curie point with (logarithmic) exponent β_mag = Δ/(3 − E), where Δ is the scaling dimension of the spin field and E is the least positive scaling dimension in the spin-flip-even (ℤ₂-even) sector of this theory. We also determine the exponents of the magnetization and of the magnetic excess pressure as the inverse temperature β decreases to its critical value β_c in a positive field h, along every power-law approach h = (β − β_c)^{q+o(1)} with 0 < q < ∞; this includes the crossover to the critical isotherm. Combined with the previously established disordered-side exponents ν, γ and critical-isotherm exponent δ, this yields the Widom relation β_mag(δ − 1) = γ and the hyperscaling relation 2β_mag + γ = 3ν, with β_mag measured on the ordered side (β > β_c) and ν, γ on the disordered side (β < β_c). No scaling ansatz or numerical bootstrap data are assumed. To the extent permitted by Lean 4 (Mathlib), these results are formalized in Lean.
+We prove that the spontaneous magnetization of the zero-field nearest-neighbor Ising ferromagnet on the cubic lattice Z^3 vanishes at the Curie point beta_c with logarithmic exponent beta_mag = Delta/(3-E), where Delta is the spin scaling dimension and E is the least positive spin-even scaling dimension of the critical three-dimensional Ising conformal field theory. Along every power-law field approach h = (beta - beta_c)^(q+o(1)) with 0 < q < infinity as beta > beta_c decreases to beta_c, we also determine the logarithmic exponents of the magnetization and of the magnetic excess pressure, and we identify the crossover to the critical isotherm at q = (3-Delta)/(3-E). When we combine these exponents with the disordered-side exponents nu, gamma and the critical-isotherm exponent delta, we obtain the Widom identity beta_mag(delta - 1) = gamma and the two-sided hyperscaling relation 2*beta_mag + gamma = 3*nu with no scaling ansatz or numerical bootstrap input. To the extent permitted by Lean 4 (Mathlib), these results are formalized in Lean.
 
 ## Lean 4 Formalization
 
