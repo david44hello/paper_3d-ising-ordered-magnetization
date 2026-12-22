@@ -1,0 +1,1351 @@
+\pdfsuppressptexinfo=15
+\documentclass[11pt,reqno]{amsart}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,enumitem,graphicx,booktabs,needspace}
+\usepackage{url}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\dimen\footins=9.2in
+\skip\footins=6pt plus 4pt minus 2pt
+
+\hypersetup{
+  pdftitle={The Spontaneous Magnetization of the 3D Ising Model Vanishes with Exponent Delta/(3-E)},
+  pdfauthor={Dave Goel}
+}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\raggedbottom
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{openquestion}[theorem]{Open Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\providecommand{\Cov}{\operatorname{Cov}}
+\providecommand{\Var}{\operatorname{Var}}
+\providecommand{\E}{\mathbb{E}}
+\providecommand{\Prob}{\mathbb{P}}
+\providecommand{\Z}{\mathbb{Z}}
+\providecommand{\R}{\mathbb{R}}
+\providecommand{\dist}{\operatorname{dist}}
+
+\title[Spontaneous magnetization exponent of the 3D Ising model]{The Spontaneous Magnetization of the 3D Ising Model Vanishes with Exponent $\Delta/(3-E)$}
+\author{Dave Goel}
+\subjclass[2020]{Primary 82B20; Secondary 82B27, 82B26, 60K35}
+\keywords{Ising model, spontaneous magnetization, critical exponents, equation of state, Widom identity, hyperscaling, random current representation, conformal field theory}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\small \href{https://doi.org/10.5281/zenodo.25367928}{December 18, 2026, 04:50 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/RVIJG.XPKDM}{mathpreprints.org/RVIJG.XPKDM}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We prove that the spontaneous magnetization of the zero-field nearest-neighbor Ising ferromagnet on the cubic lattice $\Z^3$ vanishes at the Curie point $\beta_c$ with logarithmic exponent $\beta_{\mathrm{mag}} = \Delta/(3-E)$, where $\Delta$ is the spin scaling dimension and $E$ is the least positive spin-even scaling dimension of the critical three-dimensional Ising conformal field theory. Along every power-law field approach $h = (\beta - \beta_c)^{q+o(1)}$ with $0 < q < \infty$ as $\beta > \beta_c$ decreases to $\beta_c$, we also determine the logarithmic exponents of the magnetization and of the magnetic excess pressure, and we identify the crossover to the critical isotherm at $q = (3-\Delta)/(3-E)$. When we combine these exponents with the disordered-side exponents $\nu, \gamma$ and the critical-isotherm exponent $\delta$, we obtain the Widom identity $\beta_{\mathrm{mag}}(\delta - 1) = \gamma$ and the two-sided hyperscaling relation $2\beta_{\mathrm{mag}} + \gamma = 3\nu$ with no scaling ansatz or numerical bootstrap input.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_3d-ising-ordered-magnetization/tree/main/timestamps}{timestamp proofs} on GitHub):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-18, 04:50 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25367928}{doi:10.5281/zenodo.25367928} (latest \href{https://doi.org/10.5281/zenodo.25367927}{25367927}) $\cdot$ \href{https://github.com/david44hello/paper_3d-ising-ordered-magnetization/tree/v1}{GitHub v1}
+\item \textbf{2026-12-18, 05:20 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25368701}{doi:10.5281/zenodo.25368701} $\cdot$ \href{https://github.com/david44hello/paper_3d-ising-ordered-magnetization/tree/v2}{GitHub v2}
+\item \textbf{2026-12-18, 15:08 UTC} --- v3: \href{https://doi.org/10.5281/zenodo.25388306}{doi:10.5281/zenodo.25388306} $\cdot$ \href{https://github.com/david44hello/paper_3d-ising-ordered-magnetization/tree/v3}{GitHub v3} $\cdot$ \href{https://hexagonmath.org/2612.04098}{Hexagon 2612.04098}
+\item \textbf{2026-12-22, 20:22 UTC} --- v4: \href{https://doi.org/10.5281/zenodo.25542439}{doi:10.5281/zenodo.25542439} $\cdot$ \href{https://github.com/david44hello/paper_3d-ising-ordered-magnetization/tree/v4}{GitHub v4}
+\end{itemize}}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_3d-ising-ordered-magnetization/tree/v3/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). 7 of 24 checked statements are proved unconditionally (for critical exponents in the cited ranges, the algebraic identities between the exponents in Theorem~1.1(iii), the crossover formula in Theorem~1.1(ii), the inequality in Remark~2.12, and four consistency checks of the inputs), and 17 (including Theorem~1.1, Theorem~2.14, Corollary~2.3, and Proposition~2.10) are proved from standard properties of the Ising model and estimates that this paper proves by hand, and in part from cited results~\cite{Goel,Huang,LMX}, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorem~1.1, Corollary~2.3, Proposition~2.10, and Theorem~2.14 are not formalized as stated.}
+\setcounter{footnote}{2}
+
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\section{Introduction}\label{sec:intro}
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig1_phase_diagram.pdf}
+\caption{Near-critical phase diagram of the three-dimensional Ising ferromagnet in the $(t = \beta - \beta_c,\, h)$ half-plane. \textup{(a)} Previously known exponents cover the disordered side $t < 0$ (correlation-length exponent $\nu$, susceptibility exponent $\gamma$, and the disordered-side equation of state along every $h = |t|^q$ from~\cite{Goel}, which uses the opposite sign convention $\beta_c - \beta$), the Curie point $(0,0)$ ($m_+(\beta_c) = 0$ from~\cite{ADS}), and the critical isotherm $t = 0, h > 0$ ($\delta$ from~\cite{LMX}), leaving the ordered-side exponents ($t > 0, h \ge 0$) open. \textup{(b)} This paper proves the ordered-phase exponents across $t > 0, h \ge 0$: the spontaneous magnetization exponent $m_+(\beta_c + t) = t^{\Delta/(3-E)+o(1)}$ along $h = 0$, the crossover across $h = t^{\nu(3-\Delta) + o(1)}$ between the critical-isotherm and spontaneous-magnetization regimes, and the two-sided Widom and hyperscaling identities.}
+\label{fig:phase-diagram}
+\end{figure}
+
+How the spontaneous magnetization of a three-dimensional ferromagnet vanishes at its Curie point is a central problem in equilibrium statistical mechanics. Since Widom's scaling hypothesis~\cite{Widom65} and Kadanoff's block-spin picture~\cite{Kadanoff66}, physicists have expected that the critical exponents of the nearest-neighbor Ising model on $\Z^3$ satisfy the Widom identity $\beta_{\mathrm{mag}}(\delta - 1) = \gamma$ and the hyperscaling relation $2\beta_{\mathrm{mag}} + \gamma = 3\nu$, and that those critical exponents are determined by two scaling exponents---later identified with the spin scaling dimension $\Delta$ and the least positive spin-even scaling dimension $E$ of the critical Ising conformal field theory, as reviewed in~\cite[\S4.2.1, \S9]{DC22}. Since three dimensions have no planar self-duality or exact integrability, classical lattice methods have not proved those identities on $\Z^3$.
+
+Recent work constructed the critical three-dimensional Ising conformal field theory on $\Z^3$~\cite{Huang} (see also~\cite{CLMX}), determined the critical isotherm exponent $\delta = (3-\Delta)/\Delta$ at $\beta = \beta_c$~\cite{LMX}, and proved the disordered-side exponents $\nu = 1/(3-E)$, $\gamma = (3-2\Delta)/(3-E)$, and the disordered-side equation of state for $\beta < \beta_c$~\cite{Goel}. On the ordered side $\beta > \beta_c$, however, the critical exponents stayed open. As we summarize in Figure~\ref{fig:phase-diagram} and Table~\ref{tab:exponents}, neither the zero-field spontaneous magnetization exponent $\beta_{\mathrm{mag}}$ nor the ordered-phase equation-of-state exponents for $h > 0$ followed from the disordered or critical-isotherm arguments. Here we prove both and deduce the two-sided Widom and hyperscaling relations across $\beta_c$.
+
+Here we consider Ising spins $\sigma_z \in \{-1, 1\}$ on the simple cubic lattice $\Z^3$ with formal Hamiltonian
+\[
+ -\beta \sum_{\langle u, v \rangle} \sigma_u \sigma_v - h \sum_{z \in \Z^3} \sigma_z,
+\]
+where the first sum runs once over unoriented nearest-neighbor edges, $\beta \ge 0$ is the inverse temperature, and $h \ge 0$ is the magnetic field after we absorb $\beta$ into $h$. For a finite cube $Q_n = [-n, n]^3 \cap \Z^3$, we normalize the partition function $Z_{Q_n}(\beta, h)$ by the uniform reference measure $2^{-|Q_n|}$ on $\{-1, 1\}^{Q_n}$. Then we write
+\[
+ P(\beta, h) = \lim_{n \to \infty} |Q_n|^{-1} \log Z_{Q_n}(\beta, h)
+\]
+for the infinite-volume pressure. Next we let $\mu_\beta^+$ and $\mu_\beta^-$ be the infinite-volume plus and minus zero-field Gibbs states, and we let $\mu_\beta^f$ be the infinite-volume free zero-field state. Thus we set
+\[
+ m_+(\beta) = \langle \sigma_0 \rangle_\beta^+ = \lim_{h \downarrow 0} m(\beta, h), \qquad m(\beta, h) = \langle \sigma_0 \rangle_{\beta, h},
+\]
+where $\beta_c = \inf\{\beta \ge 0 : m_+(\beta) > 0\}$ is the critical inverse temperature. Throughout our proof we approach criticality from the ordered side,
+\[
+ t = \beta - \beta_c > 0, \qquad t \downarrow 0,
+\]
+and we read every exponent assertion below in the logarithmic sense.
+
+From the construction of the critical three-dimensional Ising conformal field theory~\cite[Theorem~1.1]{Huang}, and also~\cite[Theorem~2.1]{CLMX}, we know that the zero-field critical spin field on $\Z^3$ has a unique non-Gaussian conformally covariant scaling limit whose spin dimension satisfies $\Delta \in (\tfrac{1}{2}, \tfrac{3}{4})$. Here we let $E$ be the least strictly positive energy in the spin-even sector of its radial Hilbert space~\cite{Goel,Huang}, and we put
+\begin{gather*}
+ p = 2\Delta, \qquad y_h = 3 - \Delta, \qquad \nu = \frac{1}{3 - E}, \\
+ \delta = \frac{y_h}{\Delta} = \frac{3-\Delta}{\Delta}, \qquad \gamma = (3 - 2\Delta)\nu, \qquad \beta_{\mathrm{mag}} = \nu\Delta = \frac{\Delta}{3-E}.
+\end{gather*}
+From~\cite[Theorem~1.1]{Goel}, we have $1 < p < E < 2.71$, $p < 3/2$, the disordered-side ($\beta < \beta_c$) correlation length and zero-field susceptibility have exponents $\nu$ and $\gamma > 1$, and the critical bond-bond covariance decays with exponent $2E$. From~\cite[Corollary~1.2]{LMX} and the critical two-point exponent $p = 2\Delta$ in~\cite[(1.4)]{Goel}, we also know that both the free and wired critical FK-Ising one-arm exponents equal $\Delta$ and that the critical isotherm satisfies $m(\beta_c, h) = h^{1/\delta + o(1)}$ as $h \downarrow 0$. In our main theorem we prove the ordered-phase exponents for $t > 0$ and $h \ge 0$. We join them with these disordered and critical inputs.
+
+\needspace{6\baselineskip}
+
+\begin{theorem}\label{thm:main}
+For the nearest-neighbor ferromagnetic Ising model on $\Z^3$, as $t = \beta - \beta_c \downarrow 0$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{Spontaneous magnetization exponent.} The zero-field spontaneous magnetization satisfies
+\begin{equation}\label{eq:mag-exp}
+ m_+(\beta_c + t) = t^{\beta_{\mathrm{mag}} + o(1)} = t^{\Delta/(3-E) + o(1)}.
+\end{equation}
+\item \emph{Ordered-phase equation of state and excess pressure (logarithmic exponents).} For every fixed $q \in (0, \infty)$ and every positive field $h = t^{q + o(1)}$, setting $w_+(q) = \min\{\nu\Delta,\, q\Delta/y_h\}$, we have
+\begin{equation}\label{eq:eos}
+ m(\beta_c + t, h) = t^{w_+(q) + o(1)}, \qquad P(\beta_c + t, h) - P(\beta_c + t, 0) = t^{q + w_+(q) + o(1)},
+\end{equation}
+with crossover to the critical isotherm at $q = \nu y_h$.
+\item \emph{Widom identity and two-sided magnetic hyperscaling.} Together with the disordered-side thermal exponents $\nu, \gamma$ of~\cite[Theorem~1.1]{Goel} and the critical isotherm exponent $\delta$ of~\cite[Corollary~1.2]{LMX}, the critical exponents satisfy
+\begin{equation}\label{eq:widom}
+ \beta_{\mathrm{mag}}(\delta - 1) = \gamma, \qquad 2\beta_{\mathrm{mag}} + \gamma = 3\nu.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}
+In Theorem~\ref{thm:main}\textup{(iii)}, the relation $2\beta_{\mathrm{mag}} + \gamma = 3\nu$ combines the ordered-side spontaneous magnetization exponent $\beta_{\mathrm{mag}}$ with the disordered-side exponents $\gamma$ and $\nu$ from~\cite[Theorem~1.1]{Goel}. The ordered-side correlation-length and susceptibility exponents $\nu'$ and $\gamma'$ are not determined here. Both identities in~\eqref{eq:widom} follow algebraically once~\eqref{eq:mag-exp}, \cite[Theorem~1.1]{Goel}, and~\cite[Corollary~1.2]{LMX} are in hand.
+\end{remark}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Critical exponents and scaling relations for the nearest-neighbor ferromagnetic Ising model on $\Z^3$ in terms of the CFT dimensions $\Delta \in (\frac{1}{2}, \frac{3}{4})$ and $E \in (2\Delta, 2.71)$.}
+\label{tab:exponents}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Quantity & Regime & Logarithmic exponent & Source \\
+\midrule
+Two-point function $G_c(z)$ & $t = 0,\; h = 0$ & $p = 2\Delta$ & \cite{Goel,Huang} \\
+Disordered corr.\ length $\xi(\beta)$ & $t < 0,\; h = 0$ & $\nu = 1/(3-E)$ & \cite{Goel} \\
+Disordered susceptibility $\chi(\beta)$ & $t < 0,\; h = 0$ & $\gamma = (3-2\Delta)/(3-E)$ & \cite{Goel} \\
+Critical isotherm $m(\beta_c, h)$ & $t = 0,\; h > 0$ & $1/\delta = \Delta/(3-\Delta)$ & \cite{LMX} \\
+\midrule
+Spontaneous mag.\ $m_+(\beta_c+t)$ & $t > 0,\; h = 0$ & $\beta_{\mathrm{mag}} = \Delta/(3-E)$ & Thm.~\ref{thm:main}(i) \\
+Ordered mag.\ $m(\beta_c+t, h)$ & $t > 0,\; h = t^{q+o(1)}$ & $w_+(q) = \min\{\nu\Delta,\, q\Delta/y_h\}$ & Thm.~\ref{thm:main}(ii) \\
+$P(\beta_c+t,h)-P(\beta_c+t,0)$ & $t > 0,\; h = t^{q+o(1)}$ & $q + w_+(q)$ & Thm.~\ref{thm:main}(ii) \\
+Widom \& hyperscaling & $t \gtrless 0,\; h \ge 0$ & $\beta_{\mathrm{mag}}(\delta-1)=\gamma,\; 2\beta_{\mathrm{mag}}+\gamma=3\nu$ & Thm.~\ref{thm:main}(iii) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Notation and critical scale inputs}\label{sec:notation}
+Throughout we follow the lattice notation of~\cite[\S1.1--\S1.2]{Goel}. Here we write $|z| = \|z\|_\infty$ for the maximum norm on $\Z^3$, $Q_r(z) = \{x \in \Z^3 : |x - z| \le r\}$, $Q_r = Q_r(0)$, and $E_r = \{z \in \Z^3 : 2r \le |z| \le 6r\}$. Then we write $G_c(z) = \langle \sigma_0 \sigma_z \rangle_{\beta_c}$ for the critical two-point function, and we define
+\[
+ A_r = r^{-3} \sum_{z \in Q_r} G_c(z), \qquad U_r = r^3 A_r.
+\]
+From~\cite[(1.3)--(1.4)]{Goel} (citing~\cite[(4.20), (7.6), (7.12), and Lemma~3.1]{Huang}), there are constants $1 < p_- < p_+ < 3/2$ and $c, C > 0$ such that for all $1 \le u \le v$,
+\begin{equation}\label{eq:crit-powers}
+ c (v/u)^{p_-} \le \frac{A_u}{A_v} \le C (v/u)^{p_+}, \qquad \sum_{z \in Q_v} G_c(z)^2 \asymp v^3 A_v^2, \qquad G_c(z) \asymp A_{\max(1,|z|)} = |z|^{-p + o(1)}.
+\end{equation}
+For $\beta > \beta_c$, we write $G_\beta(z) = \langle \sigma_0 \sigma_z \rangle_\beta^f = \langle \sigma_0 \sigma_z \rangle_\beta^+$ for the infinite-volume zero-field pair correlation, since by~\cite[Theorem~1]{Raoufi} and spin-flip symmetry it takes the same value in the free state, in the plus state, and in the symmetric mixture $\tfrac{1}{2}(\mu_\beta^+ + \mu_\beta^-)$.
+
+
+\subsection{Overview of the proof}\label{sec:architecture}
+In three dimensions, no self-duality relates the ordered phase $\beta > \beta_c$ to the disordered phase $\beta < \beta_c$. If we tried to prove the upper bound in~\eqref{eq:mag-exp} by pressure convexity, we would need an ordered-side specific-heat bound, whereas a supercritical block-renormalization lower bound would require a quantitative three-dimensional Kesten scaling relation in a setting without Russo--Seymour--Welsh estimates. Instead we work inside the sub-crossover stable window
+\[
+ r = \lfloor t^{-\nu + \alpha} \rfloor, \qquad s = \lfloor r^{1 - 3\eta} \rfloor, \qquad N_{\mathrm{out}} = \lceil t^{-30} \rceil,
+\]
+where we write $B_f = \sigma_x \sigma_y$ for a bond $f = \{x, y\}$, $g$ for the boundary ghost spin of a wired plus boundary, and $M_J(i, a; j, b)$ for the disjoint two-arm current weight of marks $(i, a)$ and $(j, b)$ (defined in Section~\ref{sec:orderedresponse}).
+
+\paragraph{Heated stability and the upper bound (Section~\ref{sec:p1}, Appendices~\ref{app:current}--\ref{app:hloc})}
+First we define the first excess scale $N = N(\beta, \delta)$ as the smallest radius at which $G_\beta(z) - G_c(z) \ge \delta A_N$ for some $|z| = N$. Positive association and reflection positivity give $m_+(\beta)^2 \le C A_N$ by Corollary~\ref{cor:p1-mbound}. Once we show that
+\[
+ N(\beta_c + t, \delta) \ge t^{-\nu + \alpha}
+\]
+for every fixed $\alpha > 0$ with $\delta = \delta(\alpha)$, we obtain $m_+(\beta_c + t)^2 \le C A_N = N^{-2\Delta + o(1)} \le t^{2(\nu-\alpha)\Delta - o(1)}$, so that letting $\alpha \downarrow 0$ gives $m_+(\beta_c + t)^2 \le t^{2\nu\Delta - o(1)}$.
+
+Heated couplings satisfy $\beta_c \le J_e \le \beta$, so we take our upper bounds from the homogeneous ordered lattice $F_\beta$ rather than from $F$. In Appendices~\ref{app:current}--\ref{app:hloc}, we localize the pin, conditional-odds, and saturation bounds of~\cite{Huang} to scales $\le c_\star N$ inside large finite free cubes of $F_\beta$. Then we lift the screening estimates of~\cite[\S\S2--3]{Goel} to heated families in Proposition~\ref{prop:p1-lift}. In Section~\ref{sec:p1}, we reverse the finite-box interpolation inside $Q_{KN}$ and cut the exterior at $\beta_c$ via the GHS inequality and~\cite[Theorem~14.4]{Huang}. Thus we get Proposition~\ref{prop:p1-N} and Theorem~\ref{thm:p1-upper}.
+
+\paragraph{Ghost-cluster cut, remote-ghost joining, and the lower bound (Sections~\ref{sec:orderedresponse}--\ref{sec:eos}, Appendix~\ref{app:joining})}
+For the matching lower bound, we work on large finite plus-wired cubes represented by a single boundary ghost spin $g$ outside $Q_{100 N_{\mathrm{out}}}$. In Section~\ref{sec:orderedresponse}, we combine infrared Gaussian domination~\cite{Biskup} (with torus limits identified by~\cite{Raoufi}) and a fourth-cumulant Gram triangle built on~\cite[Corollary~1.3]{DSS}. Hence we bound the truncated susceptibility by $m'(\beta)$:
+\[
+ m\,\chi_T(R) \le C L^2 m'(\beta) + C R^3 \exp(-c L m^2).
+\]
+Whenever $m'(\beta) \le t^{-2}$, we have $\chi_T(4 N_{\mathrm{out}}) = o(N_{\mathrm{out}})$, so far-boundary leakage is small. In Section~\ref{sec:ghostcut}, we cut $m = G_F(0, g)$ around the double-vacuum component $C_g$ of $g$. Then we reverse the exposure order so that we extract a coarse outer two-arm weight $O$ at scale $s$.
+
+In Section~\ref{sec:wiredjoining} and Appendix~\ref{app:joining}, we adapt~\cite[\S\S5--8]{Goel} so that the boundary ghost $g$ is allowed as an exterior mark. Then we join the inner heated arm weight $I$ of Corollary~\ref{cor:p1-arm} to $O$ inside $Q_r$ (Figure~\ref{fig:proof-geometry}). In Section~\ref{sec:eos}, we combine these inputs into
+\[
+ m\, m' \ge r^{3 - p - E - o(1)}.
+\]
+Since $1 - \nu(3 - E) = 0$, we integrate over $[\beta_c + t/2, \beta_c + t]$ and let $\alpha, \eta \downarrow 0$. Thus we get $m_+(\beta_c + t)^2 \ge t^{2\nu\Delta + o(1)}$. Finally, we apply a GHS box comparison at $l = \lfloor \min\{r, h^{-1/y_h}\} \rfloor$ alongside~\cite[Corollary~1.2]{LMX}. Hence we obtain the ordered-phase equation-of-state exponents, the magnetic excess pressure, and the two-sided scaling relations.
+
+All main arguments are in Sections~\ref{sec:p1}--\ref{sec:eos}; the finite-cube proofs are in Appendices~\ref{app:current}--\ref{app:joining}.
+
+\section{Heated couplings: stability, screening and the upper bound}\label{sec:p1}
+
+Throughout Section~\ref{sec:p1}, we fix $\beta=\beta_c+t$ with $t>0$ small and keep $\Delta,E,p=2\Delta,\nu=1/(3-E)$, $A_r,U_r=r^3A_r$, and $1<p_-<p_+$ from~\eqref{eq:crit-powers} and~\cite[\S1]{Goel}. Here $F_\beta$ is the nearest-neighbor lattice $\mathbb Z^3$ whose couplings are all $\beta$, and $F=F_{\beta_c}$ is the critical lattice. A \emph{coupling family} is a map $J$ from nearest-neighbor bonds to $[0,\infty)$. Hence we call $J$ \emph{$\beta$-dominated} if $J_e\le\beta$ for every bond $e$, and \emph{heated} if $\beta_c\le J_e\le\beta$ for every bond $e$; any $\beta$-dominated family is a free subgraph of $F_\beta$ with weakened bonds in the sense of~\cite{Huang}.
+
+For a coupling family $J$, we let $\mu^f_J$ be the free infinite-volume state, which is the limit of the free-boundary laws on $Q_M$ as $M\to\infty$. That limit exists since every finite-volume free correlation of an even spin product is nondecreasing in $M$ by Griffiths' second inequality, whereas odd correlations vanish. Thus we write
+\[
+ G_J(u,v)=\langle\sigma_u\sigma_v\rangle_{\mu^f_J},\qquad G_\beta(z)=G_{F_\beta}(0,z),\qquad G_c=G_F,\qquad m=m_+(\beta).
+\]
+In our first-excess estimates, $\delta$ is the stability tolerance of Definition~\ref{def:p1-N}, whereas in the exponent identities of Section~\ref{sec:intro} it is the isotherm exponent. Throughout, $N$ is the first excess scale of Definition~\ref{def:p1-N}. Whenever we cite results from~\cite{Goel,Huang} that use $N$ for an exponent, we write $N'$ instead.
+
+\subsection{The first excess scale}\label{ssec:p1-first}
+
+\begin{lemma}[Elementary comparisons]\label{lem:p1-elem}
+\begin{enumerate}
+\item[(a)] If $J$ is heated then $G_c(u-v)\le G_J(u,v)\le G_\beta(u-v)$ for all $u,v$.
+\item[(b)] $m^2\le G_\beta(z)$ for every $z$. With $k=|z|$ (maximum norm), $G_\beta(z)\le G_\beta(ke_1)$, and $k\mapsto G_\beta(ke_1)$ is nonincreasing.
+\item[(c)] For every fixed $z$, $G_\beta(z)\downarrow G_c(z)$ as $t\downarrow0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), we apply Griffiths' second inequality in finite free cubes and pass to the limit.
+
+For (b), by Raoufi's classification~\cite{Raoufi} we know that the translation-invariant state $\mu^f_\beta$ equals $\frac12(\mu^+_\beta+\mu^-_\beta)$. Hence positive association of $\mu^+_\beta$ gives $G_\beta(z)=\langle\sigma_0\sigma_z\rangle_\beta^+\ge\langle\sigma_0\rangle^+_\beta\langle\sigma_z\rangle^+_\beta=m^2$. For the axial comparison, we use reflection positivity in free boxes that are symmetric about the reflecting plane and pass to the limit. We pick a coordinate of $z$ with largest absolute value, by symmetry the first coordinate with value $k$. We reflect across the plane $x_1=k/2$. For a site plane, conditioning on the plane shows that the matrix of reflected pairs on one side is positive semidefinite. For a bond plane, we expand each crossing factor as $\cosh\beta\,(1+\tanh\beta\,\sigma_i\sigma_{i'})$ so that we obtain a sum of positive multiples of squares in the reflection form.
+
+When we apply reflection positivity to the sites $0$ and $(0,z_\perp)$ on level zero, whose reflections are $ke_1$ and $z$, the diagonal entries equal $G_\beta(ke_1)$ and the off-diagonal entries equal $G_\beta(z)$ by lattice symmetry. Thus we have $G_\beta(z)\le G_\beta(ke_1)$. When we reflect across $(k+1)/2$ and test on $0$ and $e_1$, we obtain $G_\beta(ke_1)^2\le G_\beta((k-1)e_1)G_\beta((k+1)e_1)$. Hence the positive bounded sequence $k\mapsto G_\beta(ke_1)$ is log-convex. Hence its successive ratios are nondecreasing and never exceed one (otherwise the sequence would grow geometrically). Thus $k\mapsto G_\beta(ke_1)$ is nonincreasing.
+
+For (c), plus correlations are decreasing limits of finite-volume plus correlations, each of which is continuous and nondecreasing in $\beta$. Hence plus correlations are right-continuous in $\beta$. We therefore have
+$\limsup_{t\downarrow0}G_\beta(z)\le\lim_{t\downarrow0}\langle\sigma_0\sigma_z\rangle^+_\beta=\langle\sigma_0\sigma_z\rangle^+_{\beta_c}=G_c(z)$,
+where the last equality is uniqueness of the Gibbs state at $\beta_c$, which follows from $m_+(\beta_c)=0$~\cite{ADS}. Monotonicity in $\beta$ supplies the matching lower bound.
+\end{proof}
+
+\begin{definition}[First excess scale]\label{def:p1-N}
+Fix a tolerance $\delta\in(0,\delta_0]$. Let $N=N(\beta,\delta)$ be the least integer $n\ge1$ such that some
+$|z|=n$ satisfies $G_\beta(z)-G_c(z)\ge\delta A_n$.
+\end{definition}
+
+Since $G_\beta(z)\ge m^2>0$ while $A_n\to0$ and $G_c(z)\to0$, we find $N$ is finite. Moreover, when we apply Lemma~\ref{lem:p1-elem}(c) to the finitely many sites $z$ with $|z|<n$ for each $n$, we find $N\to\infty$ as $t\downarrow0$. From Lemma~\ref{lem:p1-elem}(a), we also have that $N(\beta,\delta)$ is nonincreasing in $\beta$ and nondecreasing in $\delta$, and that for any heated family $J$,
+\begin{equation}\label{eq:p1-star}
+0\le G_J(u,v)-G_c(u-v)\le G_\beta(u-v)-G_c(u-v)<\delta A_{|u-v|}\qquad(1\le|u-v|\le N-1).
+\end{equation}
+From Lemma~\ref{lem:p1-elem}(b), bound~\eqref{eq:p1-star} at $|z|=N-1$, and~\eqref{eq:crit-powers}, we have
+\begin{equation}\label{eq:p1-starstar}
+G_J(u,v)\le G_\beta(u-v)\le CA_{\min(|u-v|,N)}\quad\text{for all }u\ne v,\qquad\text{and}\qquad m^2\le G_\beta(z)\ \text{ for all } z.
+\end{equation}
+Heated families are therefore \emph{two-sidedly stable through $N-1$}, which is the counterpart of~\cite[(1.5)]{Goel} with the inequalities reversed in sign.
+
+\begin{corollary}[Upper bound from the first excess scale]\label{cor:p1-mbound}
+$m_+(\beta)^2\le CA_N$.
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:p1-elem}(b), we have $m^2\le G_\beta((N-1)e_1)$, which is $\le CA_N$ by~\eqref{eq:p1-starstar}. Here we use $F_\beta$ itself, since $m^2\le G_J$ fails for a general heated family $J$ such as $J=F$.
+\end{proof}
+
+Thus we have reduced the upper bound on $m_+(\beta)$ to a lower bound on $N$, which we prove in \S\ref{ssec:p1-N} with no ordered-side specific-heat or correlation-length input.
+
+\subsection{Local estimates for the heated lattice}\label{ssec:p1-transfer}
+
+If we use Lebowitz's inequality alone in Section~\ref{ssec:p1-N}, we already obtain $t N^{3-p+o(1)} \ge c$ by Proposition~\ref{prop:p1-Nweak}, which yields the weaker exponent $\Delta/(3-2\Delta)$. If we want to sharpen $p = 2\Delta$ to the spin-even dimension $E > p$, we need to lift the energy-screening bounds of~\cite[\S\S2--3]{Goel} to heated couplings $\beta_c \le J_e \le \beta$. On a first reading, one may treat Theorem~\ref{prop:p1-transfer} and Proposition~\ref{prop:p1-lift} as local inputs and turn directly to Section~\ref{ssec:p1-N}.
+
+In~\cite{Goel}, the screening estimates apply~\cite{Huang} on the critical lattice $F$ and pass to weakened free subgraphs by Griffiths monotonicity. For a heated family $J$, the monotone comparison runs in the opposite direction, so we take our upper bounds from $F_\beta$. Hence we establish five estimates of \cite[Chapters~14--15]{Huang} for $F_\beta$ at scales below $c_\star N$. We state them in Theorem~\ref{prop:p1-transfer}, and then we prove them in Appendix~\ref{app:hloc} inside large finite free cubes of $F_\beta$ using the finite-cube bounds of Appendix~\ref{app:current}.
+
+\begin{definition}[Admissible cubes]\label{def:p1-adm}
+At fixed $t$ and $N=N(\beta,\delta)$, a finite free cube $\mathbb F=Q_M$ with all couplings equal to $\beta$ is
+\emph{admissible} if $Q_{2N}\subset\mathbb F$ and $|G_{\mathbb F}(x,y)-G_\beta(x-y)|\le N^{-100}$ for all $x,y\in Q_{\lfloor N/3\rfloor}$.
+\end{definition}
+
+Since finite free correlations converge to those of $\mu^f_\beta$, every sufficiently large $M$ gives an admissible cube $\mathbb F$, which serves as our reference graph in Appendix~\ref{app:current}. Inside $\mathbb F$, when we combine Griffiths' inequality with~\eqref{eq:p1-star}, \eqref{eq:p1-starstar}, and~\eqref{eq:crit-powers}, we have for large $N$,
+\begin{equation}\label{eq:p1-Fpairs}
+\begin{aligned}
+cA_{|x-y|}\le G_{\mathbb F}(x,y)\le CA_{|x-y|} &\qquad(x,y\in Q_{\lfloor N/3\rfloor},\ 1\le|x-y|\le N-1),\\
+G_{\mathbb F}(x,y)\le CA_{\min(|x-y|,N)} &\qquad(x\ne y),
+\end{aligned}
+\end{equation}
+where we get the lower bound from $G_{\mathbb F}\ge G_\beta-N^{-100}\ge G_c-N^{-100}$ and $A_N\ge cN^{-p_+}$.
+
+\emph{Excursions.} Now we record the heated version of~\cite[Cor.~7.2]{Huang}. In the proof of~\cite[Cor.~7.2]{Huang}, we reflect across the six boundary planes of a box, raise the couplings on the reflected half to $\beta_c$, and bound the resulting pair at distance $\ge 2r$. If we raise the reflected couplings to $\beta$ instead, then every coupling in the reflected graph is $\le \beta$, so by Griffiths' inequality we see that its pair correlation is $\le G_\beta$, which is $\le CA_{\min(2r,N)}\le CA_r$ for $r\le N/2$ by~\eqref{eq:p1-starstar}. Since~\cite[Thm.~7.1]{Huang} holds for arbitrary nonnegative couplings and~\cite[Cor.~7.2]{Huang} requires clearance for both marks, we split into two cases. When $|u-v|\ge r/2$, we see that the event mass is $\le G_D(u,v)\le G_\beta(u-v)\le CA_{\min(r/2,N)}\le CA_r$. Otherwise both marks lie in $Q_{r/2}(u)$ with clearance $\ge r/2$ from $\partial Q_r(u)$, where we apply the reflection bound at radius $r/2$. For any $\beta$-dominated finite graph $D$, any marks $u,v$, and any $r\le N/2$, we therefore have
+\begin{equation}\label{eq:p1-excursion}
+G_D(u,v)\,\mathrm{Pr}_D^{uv,\emptyset}(\mathcal C_u\not\subset Q_r(u))\le CA_r .
+\end{equation}
+In particular, \eqref{eq:p1-excursion} holds on every subgraph of an admissible cube; when $u=v$, it shows that the probability that the component of $u$ in two vacua exits $Q_r(u)$ is $\le CA_r$.
+
+In Appendix~\ref{app:hloc}, we fix $c_\star > 0$ so that all deterministic testing sets, marks, and auxiliary radii lie inside $Q_{\lfloor N/1000\rfloor}$.
+
+\begin{theorem}[Local heated estimates]\label{prop:p1-transfer}
+There are $\delta_0>0$, $c_\star>0$, $\omega>0$ and $0<c<C<\infty$ such that for every $\delta\le\delta_0$ and all sufficiently small $t$,
+with $N=N(\beta_c+t,\delta)$, the following hold.
+\begin{enumerate}
+\item[(i)] \emph{Plus box} \cite[Thm.~14.4]{Huang}. For $1\le s\le c_\star N$ the central mean $p^\beta_s$ of the plus box $Q_s$ at
+coupling $\beta$ satisfies $c\sqrt{A_s}\le p^\beta_s\le C\sqrt{A_s}$.
+\item[(ii)] \emph{Distant pin} \cite[Lemma~14.6]{Huang}. For $s\ge1$ and $|x|=L$ with $2s\le L\le c_\star N$, the mean $m^\beta_s(x)$ of $\sigma_x$
+in $\mu^f_\beta$ with all spins of $Q_s$ pinned plus satisfies $cA_L/\sqrt{A_s}\le m^\beta_s(x)\le CA_L/\sqrt{A_s}$. The upper bound also
+holds in every admissible cube.
+\item[(iii)] \emph{Dependence across a gap} \cite[Thm.~14.5, (14.18)]{Huang}. For $s\ge1$ and $C_0s\le R\le c_\star N$, the two-ghost pair
+$\rho_\beta(s,R)$ of ghosts of infinite strength on $Q_s$ and $\partial Q_R$ in $\mu^f_\beta$ is at most $C\sqrt{A_R/A_s}$. The joint law of
+the spins of $Q_s$ and of $\mathbb Z^3\setminus Q_{R-1}$ under $\mu^f_\beta$ has density in $[1-C\sqrt{A_R/A_s},\,1+C\sqrt{A_R/A_s}]$
+relative to the product of its marginals.
+\item[(iv)] \emph{Conditional odds} \cite[Cor.~14.7, (14.19)]{Huang}. Let $J$ be $\beta$-dominated (a finite graph or $\mu^f_J$), with arbitrary
+further fields of finite support and pins on other sites. For disjoint $B,D$, the log density $\bigl|\log\frac{p(b,e)}{p_B(b)p_D(e)}\bigr|$ and the
+absolute log cross ratios are bounded by
+\begin{align*}
+&C\sqrt{A_{\min(L,c_\star N)}/A_u} &&(B\subset Q_u(x),\ D\subset x+O_L),\\
+&CA_L/\sqrt{A_uA_v} &&(B\subset Q_u(x),\ D\subset Q_v(y),\ |x-y|=L\le c_\star N),
+\end{align*}
+whenever $C_0'u\le\min(L,c_\star N)$ in the first case and $L\ge C_0'\max(u,v)$ in the second, with $C_0'=6C_0$, where $O_L=\{z:|z|\ge L\}$. If $L\le c_\star N$, $B$ has diameter at most $C_1L$ and
+distance at least $c_1L$ from $D$, the bound is a constant depending only on $c_1,C_1$.
+\item[(v)] \emph{Saturation} \cite[Thm.~15.2]{Huang}. Let $s\ge1$, $Hs\le R\le2Hs\le c_\star N$, $A\in\{Q_s,\partial Q_s\}$, $B=\partial Q_R$,
+and let $f,g$ and $D_\epsilon(t',u)$ ($\epsilon=\pm1$, $t',u\in[0,\infty]$) be as in \cite[\S15.1.2]{Huang}, computed in $\mu^f_\beta$. Then for $t'\ge1$
+and all $u\in[0,\infty]$,
+\[
+|D_\epsilon(\infty,u)-D_\epsilon(t',u)|+|D_\epsilon(u,\infty)-D_\epsilon(u,t')|\le Ct'^{-\omega},
+\]
+and \cite[(15.4)]{Huang} holds in $\mu^f_\beta$ in both directions, with its conditional forms.
+\end{enumerate}
+\end{theorem}
+
+In Appendix~\ref{app:hloc}, we give the full finite-cube proof of Theorem~\ref{prop:p1-transfer}, whose only inputs beyond finite-graph identities are~\eqref{eq:p1-Fpairs}, \eqref{eq:p1-excursion}, the critical sizes~\eqref{eq:crit-powers}, and Theorem~\ref{thm:current}.
+
+\begin{remark}[Scope]\label{rem:p1-notransfer}
+Theorem~\ref{prop:p1-transfer} is for $F_\beta$, except for item (iv), which we reduce to $F_\beta$ by monotonicity. On an inhomogeneous heated family $J$, we use only monotone consequences: from $F_\beta$ we take every upper bound by Griffiths or Ding--Song--Sun domination, and from $F$ we take every lower bound by~\eqref{eq:p1-star}. In infinite volume we assert no current estimate, since at $\beta>\beta_c$ two-vacuum components are not tight: by switching, $\Pr^{\emptyset,\emptyset}(0\leftrightarrow x)=G_\beta(x)^2\ge m^4$ for all $x$. Inside an admissible cube, we therefore run every current argument with cube-independent constants, and to $\mu^f_\beta$ we pass only finite-support spin expectations with pins, nonnegative fields, or bounded tilts, since each finite-cube expectation is a continuous function of finitely many even correlations that converge in free exhaustion.
+\end{remark}
+
+\subsection{Screening for heated families}\label{ssec:p1-lift}
+
+\begin{proposition}[Lift of {\cite[\S\S2--3]{Goel}}]\label{prop:p1-lift}
+Let $J$ be heated, $\delta\le\delta_0$, and replace the stability hypothesis \cite[(1.5)]{Goel} by \eqref{eq:p1-star} with $R=c_\star N$, and the
+coupling range $J_e\in[\beta,\beta_c]$ there by $J_e\in[\beta_c,\beta]$. Use $\mu^f_J$ as the zero-field law. Then
+\cite[Lemmas~2.1--2.6, Lemma~3.2, Cor.~3.3, Lemma~3.4]{Goel} hold for $J$, with the same constants up to factors depending only on $\delta$.
+Convergence statements (Lemmas~2.1, 2.5, 2.6, 3.2) are in the joint regime $n\to\infty$, $\delta\to0$; at fixed accuracy they hold for $n\ge n_0$ and
+$\delta\le\delta_0$ with thresholds independent of $t$. \cite[Prop.~3.5]{Goel} holds for $J$ in its spin form: for every $\epsilon>0$, sufficiently small
+$\delta$ and all sufficiently large $r$ with $100r\le c_\star N$, there are $a,b$ at distances comparable to $r$ from the origin with
+\begin{equation}\label{eq:p1-spin35}
+\mathrm{Cov}_J(\sigma_0\sigma_{e_1},\sigma_a\sigma_b)\ge c_\epsilon A_rr^{-E-\epsilon}.
+\end{equation}
+Consequently \cite[Prop.~3.5]{Goel} holds verbatim for $J$, exchanging $a,b$ if necessary, when the infinite-volume mass $M_J(0,a;e_1,b)$ is
+\emph{defined} as the free limit of the finite-volume spin polynomial \eqref{eq:four-marks}.
+\end{proposition}
+
+
+We check Proposition~\ref{prop:p1-lift} lemma by lemma in Appendix~\ref{app:hloc}. The only point at which the coupling comparison reverses relative to the cooled regime $J \le F$ of~\cite{Goel} is uniform saturation (\cite[Lemma~2.2]{Goel}). Here we bound the heated difference using monotonicity of $D_*$ in couplings and arguments~\cite[(15.1)]{Huang}:
+\begin{equation}\label{eq:p1-sat}
+\begin{aligned}
+D_{*,J}(\infty,\infty)-D_{*,J}(s,\infty)
+&\le D_{*,\beta}(\infty,\infty)-D_{*,J}(s,s)\\
+&=\bigl[D_{*,\beta}(\infty,\infty)-D_{*,\beta}(s,s)\bigr]+\bigl[D_{*,\beta}(s,s)-D_{*,J}(s,s)\bigr].
+\end{aligned}
+\end{equation}
+We bound the first bracket by $C s^{-\omega}$ via Theorem~\ref{prop:p1-transfer}(v), and we bound the second bracket via~\cite[(44.1)]{Huang} and~\eqref{eq:p1-star}. The remaining lemmas of~\cite[\S\S2--3]{Goel} then lift as we prove in Appendix~\ref{app:hloc}.
+
+
+\begin{corollary}[Inner arm on finite graphs]\label{cor:p1-arm}
+Let $\epsilon,\delta,r$ be as in \eqref{eq:p1-spin35} for $J=F_\beta$, with $a,b$ given there. Let $\mathbb F_k$ be finite zero-field ferromagnetic graphs
+containing $Q_{2r}$ with couplings $\beta$ (possibly with further vertices such as a ghost spin, or with wired or plus boundary), whose even spin
+correlations on each fixed finite set of lattice sites converge as $k\to\infty$ to those of $\mu^f_\beta$. Then for all $k\ge k_0(r,t)$, exchanging
+$a,b$ if necessary,
+\[
+M_{\mathbb F_k}(0,a;e_1,b)\ge\tfrac{c_\epsilon}{4}A_rr^{-E-\epsilon}.
+\]
+This applies to free cubes and to plus-wired cubes with a boundary ghost, since even correlations of $\mu^+_\beta$ and $\mu^f_\beta$ coincide
+\cite{Raoufi}.
+\end{corollary}
+
+\begin{proof}
+Since the covariance in~\eqref{eq:p1-spin35} is a polynomial in the even correlations of $\{0,e_1,a,b\}$, we see that its value on $\mathbb F_k$ is $> \frac{c_\epsilon}2A_rr^{-E-\epsilon}$ for all large $k$. On the finite graph $\mathbb F_k$, by the switching identity~\cite[(1.8)]{Goel} we have
+$\mathrm{Cov}_{\mathbb F_k}(B_e,\sigma_a\sigma_b)=M_{\mathbb F_k}(0,a;e_1,b)+M_{\mathbb F_k}(0,b;e_1,a)$,
+so that one of the two terms is $\ge$ half the sum.
+\end{proof}
+
+\subsection{A lower bound on the first excess scale}\label{ssec:p1-N}
+
+\begin{lemma}[Bond response below the first excess]\label{lem:p1-bond}
+Fix $\epsilon>0$, put $e=E-\epsilon$, and let $\delta\le\delta_0(\epsilon)$. Let $|z|=N$, $K\ge10$, and let $J$
+be heated with $J_e=\beta$ outside $Q_{KN}$. Then for every bond $f$ with $u$ its distance to the nearer of
+$0,z$ (raised to at least one),
+\begin{equation}\label{eq:p1-bond}
+|\mathrm{Cov}_J(B_f,\sigma_0\sigma_z)|\le CA_N\min(u,N)^{-e}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Here we set $R=\lfloor c_\star N/10\rfloor$, and we fix absolute constants $C_2$ large and $c_1\le 1/(4C_0')$ small, where $C_0'$ is as in Theorem~\ref{prop:p1-transfer}(iv). All conditional expectations below are under $\mu^f_J$. We use two bounds throughout. First, for a shell $S=\partial Q_r(w)$ with $r\le c_\star N$, we have $|\mathbb E_J[\sigma_w\mid\sigma_S]|\le p^\beta_r\le C\sqrt{A_r}$, since by spin symmetry and Griffiths monotonicity in the couplings and in the boundary assignment it suffices to take the plus assignment at coupling $\beta$ and Theorem~\ref{prop:p1-transfer}(i). Second, for a centered bond $B_f-\mathbb E_JB_f$, by~\cite[Cor.~3.3]{Goel} lifted via Proposition~\ref{prop:p1-lift} we know that its prediction on a shell of radius $r\le c_\star N$ around $f$ has $L^2$ norm $\le Cr^{-e}$.
+
+\emph{Case $u\ge c_1R$.} Here we enclose $f$, $0$, and $z$ in disjoint shells of radius $\lfloor c_1R/4\rfloor$. By the Markov property, the covariance is $\mathbb E_J[X_fX_0X_z]$, where $X_f,X_0,X_z$ are the three shell predictions. Since $A_{c_1R}\asymp A_N$, we have $|\mathrm{Cov}_J(B_f,\sigma_0\sigma_z)|\le CN^{-e}\cdot C\sqrt{A_N}\cdot C\sqrt{A_N}\le CA_N\min(u,N)^{-e}$.
+
+\emph{Case $u<c_1R$.} Suppose $0$ is nearer to $f$; the other case is symmetric. Then we let $S_z=\partial Q_R(z)$ and $Y_z=\mathbb E_J[\sigma_z\mid\sigma_{S_z}]$, so $\|Y_z\|_\infty\le C\sqrt{A_R}$. Since $S_z$ separates $z$ from $Q_{2u+2}$ containing $f$ and $0$, by the Markov property we have $\mathrm{Cov}_J(B_f,\sigma_0\sigma_z)=\mathbb E_J[(B_f-\mathbb E_JB_f)\sigma_0\,Y_z]$. If $u<C_2$, we set $X=(B_f-\mathbb E_JB_f)\sigma_0$. Then $X$ is odd, has bounded support, and satisfies $\|X\|_1\le2$. If $u\ge C_2$, we pick two disjoint shells of radius $\lfloor u/4\rfloor$, one around the nearer endpoint of $f$ (enclosing $f$) and one around $0$. Then we let $X=X_fX_0$ be the product of the prediction of $B_f-\mathbb E_JB_f$ on the first shell and that of $\sigma_0$ on the second.
+
+Given both shells and all spins outside them, the two interiors are conditionally independent and each depends on its own shell alone. Since $Y_z$ depends on spins outside both interiors, we have $\mathbb E_J[(B_f-\mathbb E_JB_f)\sigma_0Y_z]=\mathbb E_J[XY_z]$, while $X$ is odd and satisfies $\|X\|_1\le\|X_f\|_2\|X_0\|_\infty\le Cu^{-e}\sqrt{A_u}$. Thus in both subcases $\mathrm{Cov}_J(B_f,\sigma_0\sigma_z)=\mathbb E_J[XY_z]$, where $X$ is a function of the spins in $Q_{2u+2}$ and $Y_z$ is a function of the spins outside $Q_{R}$ since $|z|-R\ge N/2>R$. Since $R\ge C_0'(2u+2)$ and $J$ is $\beta$-dominated, by the first line of Theorem~\ref{prop:p1-transfer}(iv) we bound the joint density of those two spin families relative to their product by $1\pm C\sqrt{A_R/A_{2u+2}}$. Since $\mathbb E_JX=0$, we see that $|\mathbb E_J[X\mid\sigma_{Q_R^c}]|\le C\sqrt{A_R/A_u}\,\|X\|_1$, and hence
+\[
+|\mathrm{Cov}_J(B_f,\sigma_0\sigma_z)|\le C\sqrt{A_R}\cdot C\sqrt{A_R/A_u}\cdot Cu^{-e}\sqrt{A_u}\le CA_Nu^{-e},
+\]
+since $A_R\asymp A_N$. When $u<C_2$ we get $CA_N$, which is the same bound.
+\end{proof}
+
+\begin{proposition}[First excess scale]\label{prop:p1-N}
+For every $\epsilon>0$ there is $\delta_1(\epsilon)>0$ such that for each fixed $0<\delta\le\delta_1(\epsilon)$ there are $c,t_0>0$ with $tN^{3-E+\epsilon}\ge c$
+for $t<t_0$. Consequently, for every $\alpha>0$ there is $\delta(\alpha)>0$ such that for each fixed $0<\delta\le\delta(\alpha)$,
+$N(\beta_c+t,\delta)\ge t^{-\nu+\alpha}$ for $t<t_0(\alpha,\delta)$. (No $t_0$ uniform as $\delta\to0$ is claimed: at fixed $t$, small enough $\delta$ gives $N=1$.)
+\end{proposition}
+
+\begin{proof}
+Here we choose $z$ with $|z|=N$ and $G_\beta(z)-G_c(z)\ge\delta A_N$, and we fix $K\ge10$, to be chosen depending on $\delta$. Then we let $J_{\rm mid}$ be the coupling family that is $\beta_c$ on every bond with both endpoints in $Q_{KN}$ and $\beta$ on all other bonds, and we split
+\[
+G_\beta(z)-G_c(z)=\bigl[G_\beta(z)-G_{J_{\rm mid}}(0,z)\bigr]+\bigl[G_{J_{\rm mid}}(0,z)-G_c(z)\bigr].
+\]
+
+\emph{Exterior.} In free cubes $Q_M\supset Q_{KN}$, we raise to $+\infty$ the couplings of all bonds with both endpoints in $Q_M\setminus Q_{KN-1}$, including those in the boundary layer $\partial Q_{KN}$. By Griffiths' second inequality, the even pair $\langle\sigma_0\sigma_z\rangle$ can only increase. In the limit all spins outside $Q_{KN-1}$ share one common sign, and conditional on that sign the law on $Q_{KN-1}$ is the critical law with that boundary sign on $\partial Q_{KN}$ since every bond meeting $Q_{KN-1}$ has coupling $\beta_c$. Since the unconditional law is a mixture of the two signs and the even pair is the same under both, we have $G_{J_{\rm mid}}(0,z)\le\langle\sigma_0\sigma_z\rangle^+_{Q_{KN},\beta_c}$ uniformly in $M$, and then we let $M\to\infty$.
+
+Next we raise a uniform field $\tau$ on the boundary layer from $0$ to $\infty$. By the GHS inequality, since the third Ursell function is nonpositive in nonnegative fields (see also~\cite[Cor.~1.3]{DSS}),
+\[
+\frac{d}{d\tau}\Bigl(\langle\sigma_0\sigma_z\rangle_\tau-\langle\sigma_0\rangle_\tau\langle\sigma_z\rangle_\tau\Bigr)
+=\sum_w u_3(\sigma_0,\sigma_z,\sigma_w)\le0 .
+\]
+Hence we have $\langle\sigma_0\sigma_z\rangle^+_{Q_{KN},\beta_c}\le\langle\sigma_0\sigma_z\rangle^f_{Q_{KN},\beta_c}+\langle\sigma_0\rangle^+_{Q_{KN},\beta_c}\langle\sigma_z\rangle^+_{Q_{KN},\beta_c}$. The free term is $\le G_c(z)$ by Griffiths' inequality, while by volume monotonicity for the plus boundary each plus mean is $\le$ the central mean of the critical plus box of radius $(K-1)N$ around the site, which is $\le C\sqrt{A_{(K-1)N}}$ by~\cite[Thm.~14.4]{Huang} at criticality. By~\eqref{eq:crit-powers}, when we take $K=K(\delta)$ large enough we have
+\[
+G_{J_{\rm mid}}(0,z)-G_c(z)\le CA_{(K-1)N}\le C(K-1)^{-p_-}A_N\le\tfrac{\delta}{2}A_N.
+\]
+
+\emph{Interior.} Now we raise the bonds with both endpoints in $Q_{KN}$ linearly from $\beta_c$ to $\beta$ and we keep all exterior bonds at $\beta$. Every intermediate family $J$ is heated and equals $\beta$ outside $Q_{KN}$. At fixed $N$ only finitely many bonds vary, so each intermediate state is a bounded exponential tilt of $\mu^f_{J_{\rm mid}}$ in finite free cubes and in the limit. The derivative along the path is therefore the sum over changed bonds $f$ of $\mathrm{Cov}_J(B_f,\sigma_0\sigma_z)$. When we apply Lemma~\ref{lem:p1-bond} and sum over the integer distance $u$, where there are $O(u^2)$ bonds at distance $u$ from $\{0,z\}$, we have
+\[
+G_\beta(z)-G_{J_{\rm mid}}(0,z)\le t\sum_{f}\sup_{J}|\mathrm{Cov}_J(B_f,\sigma_0\sigma_z)|
+\le C\,t\,A_N\Bigl(\sum_{u\le N}u^{2-e}+(KN)^3N^{-e}\Bigr)\le C_K\,tN^{3-e}A_N,
+\]
+since $e<3$. When we combine the exterior and interior estimates, we get $\delta A_N\le C_KtN^{3-e}A_N+\frac{\delta}{2}A_N$, so that $tN^{3-E+\epsilon}\ge\delta/(2C_K)$. For the second claim, we fix $\alpha$ first and we pick $\epsilon$ such that $1/(3-E+\epsilon)>\nu-\alpha$; then we take $\delta\le\delta_1(\epsilon)$. Larger tolerances can only increase $N$.
+\end{proof}
+
+\begin{proposition}[First excess bound without screening]\label{prop:p1-Nweak}
+Independently of Theorem~\ref{prop:p1-transfer} and Proposition~\ref{prop:p1-lift}: for every sufficiently small $\delta>0$ there is $c>0$ with $tN^{3-p+o(1)}\ge c$ for all small $t$.
+Consequently
+\begin{equation}\label{eq:p1-weak}
+m_+(\beta_c+t)\le t^{\Delta/(3-2\Delta)-o(1)}\qquad(t\downarrow0).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Here we repeat the argument of Proposition~\ref{prop:p1-N}. Since the exterior step relies only on critical inputs from~\cite[Thm.~14.4]{Huang} at $\beta_c$ and Griffiths/GHS, it is unchanged. In the interior step, we replace Lemma~\ref{lem:p1-bond} with the Lebowitz inequality, which is the second line of~\cite[(1.8)]{Goel} and holds for every zero-field ferromagnet: for $f=xy$, we have $0\le\mathrm{Cov}_J(\sigma_x\sigma_y,\sigma_0\sigma_z)\le G_J(0,x)G_J(y,z)+G_J(0,y)G_J(x,z)$. From Lemma~\ref{lem:p1-elem}, \eqref{eq:p1-star}, and~\eqref{eq:p1-starstar}, we have $G_J(u,v)\le G_\beta(u-v)\le CA_{\min(|u-v|,N)}$ for every heated $J$. Then we split $Q_{KN}$ into $\{|x|\le N/2\}$, $\{|x-z|\le N/2\}$, and the complement. The first two regions each contribute $\le CA_N\,U_N=CN^3A_N^2$ while the complement contributes $\le C(KN)^3A_N^2$, so that we get
+\[
+G_\beta(z)-G_{J_{\rm mid}}(0,z)\le C\,t\,K^3N^3A_N^2=C_K\,tN^{3-p+o(1)}A_N .
+\]
+When we combine the interior and exterior bounds, we have $tN^{3-p+o(1)}\ge\delta/(2C_K)$, and by Corollary~\ref{cor:p1-mbound} we obtain~\eqref{eq:p1-weak}.
+\end{proof}
+
+\begin{remark}
+Since $p<E$ by~\cite[Thm.~1.1]{Goel}, the exponent $\Delta/(3-2\Delta)$ is strictly smaller than the sharp exponent $\nu\Delta=\Delta/(3-E)$. The entire gap comes from energy screening, where the bond response decays with the energy dimension $E$ rather than with the spin pair product $p$, and Theorem~\ref{prop:p1-transfer} together with Proposition~\ref{prop:p1-lift} supplies that decay.
+\end{remark}
+
+\begin{remark}[Uniformity on a window]\label{rem:p1-window}
+Here we fix $\alpha>0$, $K'<\infty$, and $0<\delta\le\delta(\alpha/2)$, and we apply Proposition~\ref{prop:p1-N} with $\alpha/2$. For $\beta'\in(\beta_c,\beta_c+t]$, monotonicity gives $N(\beta',\delta)\ge N(\beta_c+t,\delta)\ge t^{-\nu+\alpha/2}$ for $t<t_0$, whereas at $\beta'=\beta_c$ we set $N=\infty$ and use the critical estimates. For small $t$, we therefore have $c_\star N(\beta',\delta)\ge K't^{-\nu+\alpha}$ including all fixed enlargements and rounding. Hence $F_{\beta'}$ and all heated families below it are two-sidedly stable through $K'\lfloor t^{-\nu+\alpha}\rfloor$, so that we may apply Theorem~\ref{prop:p1-transfer}, Proposition~\ref{prop:p1-lift}, and Corollary~\ref{cor:p1-arm} at $\beta'$ for input radii up to $K'\lfloor t^{-\nu+\alpha}\rfloor$. Thus we use this stable window throughout Sections~\ref{sec:orderedresponse}--\ref{sec:eos}.
+\end{remark}
+
+\subsection{The upper bound}\label{ssec:p1-upper}
+
+\begin{theorem}[Sharp upper bound]\label{thm:p1-upper}
+$m_+(\beta_c+t)\le t^{\nu\Delta-o(1)}$ as $t\downarrow0$.
+\end{theorem}
+
+\begin{proof}
+By Corollary~\ref{cor:p1-mbound} and $A_N=N^{-p+o(1)}$~\cite[(1.4)]{Goel}, we have $m_+(\beta_c+t)\le C\sqrt{A_N}=N^{-\Delta+o(1)}$. By Proposition~\ref{prop:p1-N}, we know that $N\ge t^{-\nu+\alpha}$ for every fixed $\alpha>0$, suitable $\delta$, and small $t$. Thus we get $m_+(\beta_c+t)\le t^{(\nu-\alpha)\Delta-o(1)}$, and letting $\alpha\downarrow0$ completes the proof.
+\end{proof}
+
+\begin{remark}
+In the proof above, we use the critical plus-mean bound only at scales $(K-1)N$, and we use ordered-side information only through $N$ and Theorem~\ref{prop:p1-transfer} below $c_\star N$. Thus we use neither a scaling hypothesis nor the ordered specific heat or correlation length.
+\end{remark}
+
+\begin{remark}[Dependence]\label{rem:p1-status}
+Theorem~\ref{prop:p1-transfer} and Proposition~\ref{prop:p1-lift}, which we prove in Appendix~\ref{app:hloc}, and hence Theorem~\ref{thm:p1-upper}, rest on Theorem~\ref{thm:current} in Appendix~\ref{app:current}. They are statements about spin observables of $\mu^f_J$ and about currents in finite cubes only. The sole current statement that we invoke in Sections~\ref{sec:orderedresponse}--\ref{sec:eos}, specifically in Section~\ref{sec:eos}, is Corollary~\ref{cor:p1-arm} on finite graphs, whereas the weaker bound $m_+(\beta_c+t)\le t^{\Delta/(3-2\Delta)-o(1)}$ of Proposition~\ref{prop:p1-Nweak} uses neither.
+\end{remark}
+
+\section{A finite observation radius in the ordered phase}\label{sec:orderedresponse}
+
+In Sections~\ref{sec:orderedresponse}--\ref{sec:eos}, we prove the matching lower bound $m_+(\beta_c + t) \ge t^{\nu\Delta + o(1)}$ by establishing the ordered differential inequality $m m' \ge r^{3-p-E-o(1)}$ on $[\beta_c+t/2, \beta_c+t]$. At any $\beta$ where $m'(\beta) > t^{-2}$, that differential inequality already follows from the mean-field lower bound $m \ge c\sqrt{t}$. When $m'(\beta) \le t^{-2}$, we bound the truncated susceptibility $\chi_T(4N_{\mathrm{out}})$ so that far-boundary leakage remains negligible when we cut $m = G_F(0, g)$ in Section~\ref{sec:ghostcut}. We prove that estimate in Lemma~\ref{lem:cutoff} by combining a fourth-cumulant Gram triangle, infrared Gaussian domination, and a two-replica disagreement coupling.
+
+Here we fix $\beta>\beta_c$ close to $\beta_c$, and we write $m=m_+(\beta)$, $G(x,y)=\langle\sigma_x\sigma_y\rangle_+$, and $T(x,y)=G(x,y)-m^2$. Then we set
+\[
+  \chi_T(R)=\sum_{a\in Q_R} T(0,a),\qquad
+  H_a(i,j)=\operatorname{Cov}_+(\sigma_a,\sigma_i\sigma_j),
+\]
+where all quantities refer to zero applied field. Our two length scales sit far apart: we test the response on a scale slightly below the stability scale, while we let the responding spin lie at any distance up to a large fixed power of $(\beta-\beta_c)^{-1}$.
+
+\subsection{Controlling a truncated row by the thermal response}
+
+Here we work on cubes with plus boundary represented by a single zero-field ghost spin $g$ joined to each boundary site by $\beta$ times its number of exterior neighbors, and we call that graph $F$. When we condition on $\sigma_g=+1$, we get the plus law, so in any spin product an odd number of ordinary sites is paired with $g$ for its plus expectation. Throughout we follow~\cite[\S1.2]{Goel}: on any such graph $J$, we let $W_J(i,a)$ be the law of the component of $i$ in the sum of independent currents with sources $\{i\}\triangle\{a\}$ and $\varnothing$, multiplied by $G_J(i,a)$, where a vertex stays marked even when endpoints coincide and a zero normalizer has zero mass. For disjoint marked components, we set
+\[
+ M_J(i,a;j,b)=\int W_J(i,a)(dD)\,G_{J-D}(j,b),
+\]
+with zero rows at missing sites. By the vacant-cut identity~\cite[(1.7)]{Goel} for arbitrary nonnegative couplings, we may expose the two components in either order.
+
+First we keep $\beta$ and all observation radii fixed as we send the volume to infinity, and for fixed marks we write $M$ for the limit of $M_F$. By switching, we have
+\begin{align}
+ 2M_F(i,a;j,b)
+ &=\langle\sigma_i\sigma_a\sigma_j\sigma_b\rangle_F
+   +G_F(i,a)G_F(j,b)\notag\\
+ &\quad-G_F(i,j)G_F(a,b)-G_F(i,b)G_F(a,j),
+ \label{eq:four-marks}
+\end{align}
+as we also see by solving the three pair-covariance identities for the three disjoint weights. Identity~\eqref{eq:four-marks} stays valid when marks coincide, and in particular we see that $0\le M(i,a;j,g)\le H_a(i,j)$.
+
+\begin{lemma}\label{lem:cutoff}
+For almost every $\beta>\beta_c$, simultaneously
+for all integers $R,L\ge1$,
+\[
+ m\chi_T(R)\le C L^2m'(\beta)+C R^3\exp(-cLm^2).
+\]
+\end{lemma}
+
+\begin{proof}
+First we show that for every site $i$ and every coordinate neighbor $j$ of $i$,
+\begin{equation}\label{eq:bondsum}
+ \sum_a H_a(i,j)\le m'(\beta)\quad\text{a.e.}
+\end{equation}
+In a finite plus box we differentiate the spin mean at $0$ in $\beta$, where every summand is nonnegative by Griffiths' inequality with $g$. Then we keep a finite set of interior bonds, integrate against a nonnegative smooth test function with compact support in the interval, integrate by parts on the left, and pass to the infinite-volume limit. Thus the retained sum times Lebesgue measure is $\le$ the distributional derivative of $m$. As the finite sets grow, we take the absolutely continuous part of that measure and invoke translation invariance so that we get~\eqref{eq:bondsum}, since summing over $a$ is the same as moving one bond with the observed spin fixed at $0$. Then we take the union of the exceptional sets over countably many choices.
+
+Next, for fixed $a$, we show that $H_a(i,j)$ is a squared Hilbert distance in $i,j$. On $F$, the matrix with entries $-\tfrac12\operatorname{cum}_F(\sigma_i,\sigma_j,\sigma_a,\sigma_g)$ is positive semidefinite since for any real field vector the covariance of $\sigma_a$ and $\sigma_g$ achieves its maximum at zero~\cite[Corollary~1.3]{DSS}, so its second derivative at zero is nonpositive. Since the diagonal entries are $G_F(i,a)G_F(i,g)$, the squared Gram distance is the finite-volume bond response plus
+\[
+  (G_F(i,a)-G_F(j,a))(G_F(i,g)-G_F(j,g)).
+\]
+When we pass to the limit on each fixed finite set, the correction vanishes since $G_F(i,g)$ and $G_F(j,g)$ both tend to $m$. Hence the limiting squared distance is exactly $H_a(i,j)$. By Cauchy--Schwarz along a shortest lattice path and~\eqref{eq:bondsum}, we obtain
+\begin{equation}\label{eq:triangle}
+ \sum_a H_a(0,v)\le |v|_1^2 m'(\beta).
+\end{equation}
+
+Now we let $V_L$ be the uniform probability measure on $Q_L$ and write $\sigma(V_L)=\sum_v V_L(v)\sigma_v$; we claim that
+\begin{equation}\label{eq:ir}
+ \mathbb P_+\{\sigma(V_L)<m/2\}\le 2\exp(-cLm^2).
+\end{equation}
+On even periodic tori, we apply Gaussian domination~\cite[Theorem~5.6 and (5.29)]{Biskup} to $f=V_L-V_D$ with $D>L$ fixed. When we expand the shifted bond squares, we bound the Laplace transform at $\lambda\in\mathbb R$ by $\exp(C\lambda^2(f,(-\Delta_{\rm lat})^{-1}f))$ with the counting inner product and the inverse off constants, where $C$ is uniform since $\beta\ge\beta_c>0$. As the torus grows, that quadratic form tends to the Fourier integral with denominator $2\sum_{j=1}^3(1-\cos k_j)$. Its singularity is bounded at fixed $D,L$ once we multiply by $|\widehat f|^2$ since $\widehat f(0)=0$. That integral is $O(1/L)$ uniformly in $D>L$: on $|k|_2\le1/L$ we have $|\widehat f|\le2$, whereas on the complement we apply Parseval's identity with $\sum_x f(x)^2\le C L^{-3}$.
+
+Since the interactions are finite-range, any torus limit is a Gibbs state that is invariant under lattice translations and coordinate symmetries. Since $\Z^3$ is amenable with invariant, irreducible, summable positive nearest-neighbor couplings, by~\cite[Theorem~1]{Raoufi} and spin reversal we know that the limit is the symmetric mixture of $\mu_\beta^+$ and $\mu_\beta^-$, so that conditioning on the plus component costs a factor $\le 2$ in the Laplace bound. Under $\mu_\beta^+$, we have $\sigma(V_D)\to m$ by ergodicity: $\mu_\beta^+$ is extremal since every component in a Gibbs decomposition is stochastically dominated by it, with equality necessary on every increasing cylinder event, since their average is $\mu^+_\beta$. Thus the tail $\sigma$-algebra is trivial, correlations of bounded local observables at diverging separation factorize, and we also get $L^2$ convergence. When we send $D\to\infty$ at fixed $L,\lambda$ by boundedness and optimize in $\lambda$, we reach~\eqref{eq:ir}.
+
+Finally, we sample two independent plus configurations $\sigma,\sigma'$ and set $d_i=(\sigma_i-\sigma'_i)/2$ and $s_i=(\sigma_i+\sigma'_i)/2$. By direct expansion and identity~\eqref{eq:four-marks}, we have
+\[
+ 2\mathbb E_+[d_0d_a]=T(0,a),\qquad
+ 2\mathbb E_+[d_0d_a s_v]=M(0,a;v,g).
+\]
+Conditional on the disagreement set and the spins on its complement, the difference signs form a zero-field ferromagnet; we see that first in the finite plus box when we add the two energies, since the common boundary field acts on agreement signs alone. Every nonnegative function of the sum spins times $d_0d_a$ therefore has nonnegative expectation, which carries over to local functions in the limit. Then we apply that positivity to $(s(V_L)-m/2)\mathbf 1_{\{s(V_L)\ge m/2\}}$, while on the complementary event at least one of $\sigma(V_L)$ or $\sigma'(V_L)$ is $< m/2$, so that boundedness and~\eqref{eq:ir} for each copy give
+\[
+ \frac m2 T(0,a)
+ \le \sum_v V_L(v) M(0,a;v,g)+C e^{-cLm^2}.
+\]
+When we sum over $a\in Q_R$ and apply~\eqref{eq:triangle}, we get the claimed bound.
+\end{proof}
+
+\section{Cutting around the ghost component}\label{sec:ghostcut}
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/fig2_proof_geometry.pdf}
+\caption{Geometric structure of the ordered-phase lower bound (schematic, not to scale; $s \ll r \ll N_{\mathrm{out}} = \lceil t^{-30}\rceil$). \textup{(a)} In Section~\ref{sec:ghostcut}, we build a closed deterministic separator $S$ inside $Q_l$ ($N_{\mathrm{out}} \le l \le 2N_{\mathrm{out}}$) by joining the distance-$20s$ layer around $C_g \setminus \{g\}$ (tiled by $s$-patches $P_w$) to the remaining boundary of $Q_l$, where $C_g$ misses $Q_{60s}$ with probability at least $3/4$. \textup{(b)} In Section~\ref{sec:wiredjoining} and Appendix~\ref{app:joining}, intact connecting tubes inside the regular band $E_u \subset Q_r$ join the inner heated two-arm weight $I$ of Corollary~\ref{cor:p1-arm} to the outer ghost weight $O$ of Lemma~\ref{lem:ghostcut}, producing the ordered differential inequality~\eqref{eq:ineq}.}
+\label{fig:proof-geometry}
+\end{figure}
+
+Now we convert the magnetization $m = G_F(0, g)$ into an outer two-arm weight $\sum_a M(0, a; b, g)$ that reaches both a distant bulk site $a \in Q_{4N_{\mathrm{out}}}$ and the boundary ghost $g$. Geometrically, as in Figure~\ref{fig:proof-geometry}(a), we draw two independent vacuum currents on $F$, build a closed deterministic separator $S$ at distance $20s$ around the ghost component $C_g$ inside $Q_l$, and bound $G_F(0, g)$ across $S$ via the Fortuin--Kasteleyn coupling. Then we reverse the exposure order so that we expose the component of $0$ before $C_g$.
+
+So that our notation stays distinct from the first excess scale $N$ of Section~\ref{sec:p1} and Appendix~\ref{app:current}, we write $N_{\mathrm{out}}$ for the outer truncation radius. Here we fix $0<\alpha<\nu/2$ and $0<\eta<1/10$, and for small $t>0$ and $\beta\in[\beta_c+t/2,\beta_c+t]$ in the full-measure set of Lemma~\ref{lem:cutoff} we set
+\[
+ N_{\mathrm{out}}=\lceil t^{-30}\rceil,\qquad
+ r=\lfloor t^{-\nu+\alpha}\rfloor,\qquad s=\lfloor r^{1-3\eta}\rfloor ,
+\]
+where any fixed power above $9/2$ is enough for $N_{\mathrm{out}}$. Next we invoke the local bounds of Theorem~\ref{prop:p1-transfer} and Proposition~\ref{prop:p1-lift} through fixed multiples of $r$, where they hold uniformly across $[\beta_c+t/2,\beta_c+t]$ by Remark~\ref{rem:p1-window} with $\alpha/2$ in place of $\alpha$. In particular, $s\to\infty$, $r=o(N_{\mathrm{out}})$ since $\nu-\alpha<4<30$, and all power bounds are uniform. The finite-graph band estimates that we use below are in Section~\ref{sec:wiredjoining} with band loss $K_s(H; z)$ from~\eqref{eq:loss-def} and are proved independently of the cut in Appendix~\ref{app:joining}. By the mean-field lower bound~\cite[Theorem~2.1]{DCT}, we have $m\ge c\sqrt t$. If $m'(\beta)\le t^{-2}$, then when we apply Lemma~\ref{lem:cutoff} with $L=\lceil C_0m^{-2}\log(N_{\mathrm{out}}/t)\rceil$ for a sufficiently large constant $C_0$, we see that
+\begin{equation}\label{eq:smallrow}
+ \chi_T(4N_{\mathrm{out}})\le C t^{-9/2}\log^2(N_{\mathrm{out}}/t)=o(N_{\mathrm{out}}),
+\end{equation}
+which is the only finite row bound we need here.
+
+\begin{lemma}\label{lem:ghostcut}
+Fix $0<\alpha<\nu/2$ and $0<\eta<1/10$. There exist constants $c,C,\theta_0>0$ and $t_0>0$ such that for all $0<t<t_0$ and every $\beta\in[\beta_c+t/2,\beta_c+t]$ in the full-measure set of Lemma~\ref{lem:cutoff} satisfying $m_+(\beta)^2/A_s\le\theta_0$ and $m'(\beta)\le t^{-2}$, there is a displacement $b$ with $|b|\le200s$ such that
+\begin{equation}\label{eq:coarse}
+ \sum_{a\in Q_{4N_{\mathrm{out}}}} M(0,a;b,g)
+ \ge \frac{c\,s^3 A_s^2}{m(\log N_{\mathrm{out}})^C}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Here we work on $F$ as above with the boundary outside $Q_{100N_{\mathrm{out}}}$, and at each fixed $t,\beta$ we choose the box large enough that the local estimates hold and $G_F(g,x)\le2m$ throughout $Q_{6N_{\mathrm{out}}}$. Then we sample two independent sourceless currents, we let $C_g$ be the component of $g$ in their union including $g$ even when isolated, and we set $J=F-C_g$. When we reverse the order of exposure, we obtain
+\begin{equation}\label{eq:depleted}
+ \mathbb E G_J(0,u)
+ =W_F(0,u)[D\not\ni g]
+ =G_F(0,u)-G_F(0,g)G_F(u,g)=:T_F(0,u),
+\end{equation}
+where we get the first equality by summing the vacant-cut weights of two disjoint marked components with one carrying marks $g,g$, and the second equality from switching, since the mass visiting $g$ is $G_F(0,g)G_F(u,g)$.
+
+For a patch $P$ inside an $s$-cube centered at $z$, we write $V^z$ for the uniform probability measure on $z+E_s$, where $E_s=\{x:2s\le|x|\le6s\}$. From Lemma~\ref{lem:depletedpin}, we have the local pin bound
+\begin{equation}\label{eq:localpin}
+ m_H(i\mid P+)\le C K_s(H;z)^C G_H(i,V^z)/\sqrt{A_s}
+\end{equation}
+for every $H\subseteq F$ and every site $i$ outside $Q_{8s}(z)$, including $i=g$. Here $K_s(H;z)$ is the band loss of~\cite[(5.1)]{Goel} centered at $z$ with reference graph $F$, so that $K_s(F;z)=1$, and $m_H(i\mid P+)$ is the spin mean when all surviving sites of $P$ are pinned plus. For two vacua on $H$, we have $\mathbb P_H^{0,0}(g\leftrightarrow P)\le m_H(g\mid P+)^2$. When we apply~\eqref{eq:localpin} to a bounded cover of $Q_{60s}$, we see that
+\[
+ \mathbb P(C_g\cap Q_{60s}\ne\varnothing)\le C m^2/A_s\le C\theta_0\le \tfrac14
+\]
+once $\theta_0$ is small enough.
+
+On every remaining realization where $C_g\cap Q_{60s}=\varnothing$, we pick an integer $l$ between $N_{\mathrm{out}}$ and $2N_{\mathrm{out}}$. Inside $Q_l$, we take the lattice layer at maximum-norm distance $20s$ from $C_g\setminus\{g\}$, where the distance to $\varnothing$ is infinite. Then we adjoin all sites of the inner boundary of $Q_l$ at distance $> 20s$ from $C_g\setminus\{g\}$. That union separates $0$ from $g$ and leaves the component of $0$ inside it intact in $J$. Next we tile the distance layer by intersecting it with a disjoint grid of side-$s$ cubes centered at lattice points $w$, we write $P_w$ for those intersections, and we keep the added boundary sites as singletons.
+
+Now we justify the comparison on $J$: let $S$ be that separator and let $B$ be the component of $0$ in the deterministic graph $F-S$. Since neither $B$ nor $S$ contains any vertex of $C_g$, every bond incident to $B$ is unchanged in $J$. Hence for every assignment $\tau$ on $S$ and either sign $\epsilon$ we have
+\[
+ \langle\sigma_0\mid \sigma_S=\tau,\sigma_g=\epsilon\rangle_F
+     =\langle\sigma_0\mid \sigma_S=\tau\rangle_J=:\psi_J(\tau).
+\]
+For the deterministic separator $S$, we draw a fresh Fortuin--Kasteleyn (FK) configuration on $F$, independent of $C_g$, as in~\cite[\S6.2]{Goel}, and we couple the spin laws given $\sigma_g=+1$ and $\sigma_g=-1$ by flipping the FK cluster of $g$ alone. Since the zero-field FK edge law is unchanged when we fix the sign at $g$ alone and wiring $P$ increases connection probabilities, a separator piece $P$ changes with probability $\le m_F(g\mid P+)$. Between the two coupled assignments on $S$, the expected difference of $\psi_J$ is $2G_F(0,g)$. When one piece $P$ changes, $\psi_J$ changes by $\le 2m_J(0\mid P+)$ by monotonicity and~\cite[Theorem~1.1]{DSS}, since the two extreme assignments on $P$ act as opposite infinite fields disjoint from the common pins on $S\setminus P$. When we telescope over the pieces and divide by two, we get
+\begin{equation}\label{eq:detcut}
+ G_F(0,g)\le
+ \sum_w m_F(g\mid P_w+)m_J(0\mid P_w+)
+ +\sum_{u\in Q_l\setminus Q_{l-1}}G_F(g,u)G_J(0,u).
+\end{equation}
+Then we average~\eqref{eq:detcut} against the indicator of $\{C_g\cap Q_{60s}=\varnothing\}$. When we also average the second sum over $l$, drop the indicator, and use~\eqref{eq:depleted}, that second sum is $\le 2m N_{\mathrm{out}}^{-1}\sum_{u\in Q_{3N_{\mathrm{out}}}}T_F(0,u)$, whose limit is $o(m)$ by~\eqref{eq:smallrow}.
+
+Every contributing center $w$ satisfies $|w|>8s$ with its band at distance $\ge s$ from $C_g$. By the far-deletion bound we have $K_s(J;w)\le C$. Furthermore, $C_g$ hits some grid cube $B_z$ centered at $z$ with $|z-w|\le 24s$, and we let $I_z$ be the indicator of that hit. Once we average, the first sum of~\eqref{eq:detcut} is therefore $\le$
+\begin{equation}\label{eq:firstcost}
+ \frac{C m}{A_s}
+ \sum_{\substack{w\in Q_{3N_{\mathrm{out}}},\,z\\ |w-z|\le24s}}
+            \mathbb E[I_z G_J(0,V^w)],
+\end{equation}
+where $w,z$ range over grid centers and every term that we add by dropping geometric restrictions is nonnegative.
+
+For any $u$ in the band around $w$, we expose its marked component $D$ with the origin first, so by the vacant-cut identity we have
+\begin{equation}\label{eq:reverse}
+ \mathbb E[I_z G_J(0,u)] =
+ \int W_F(0,u)(dD)\,\mathbb P^{0,0}_{F-D}(g\leftrightarrow B_z).
+\end{equation}
+When $g\in D$ the integrand is zero, and otherwise only the surviving part of $B_z$ enters. By the single-band exponential loss bound, the region where $K_s(F-D;z)>C_1\log N_{\mathrm{out}}$ contributes $\le N_{\mathrm{out}}^{-100}$ under the unnormalized measure $W_F(0,u)$ for a sufficiently large fixed $C_1$. On the remaining event, we bound $\mathbb P^{0,0}_{F-D}(g\leftrightarrow B_z)$ by the square of~\eqref{eq:localpin} and insert $G_{F-D}(g,V^z)\le2m$ on one factor, so that we have
+\[
+ \mathbb E[I_z G_J(0,u)]\le N_{\mathrm{out}}^{-100}+
+ \frac{C m (\log N_{\mathrm{out}})^C}{A_s}\sum_v V^z(v)M_F(0,u;v,g).
+\]
+Since there are $O(N_{\mathrm{out}}^3)$ grid pairs in~\eqref{eq:firstcost} and $A_s^{-1}\le C N_{\mathrm{out}}^2$ by the scale bounds, the additive error is $o(m)$. Since each pair $(u,v)$ enters boundedly many band pairs, each averaging weight is $O(s^{-3})$, and $|u-v|\le 200s$, when we pass to the infinite-volume limit in the finite sums we have
+\[
+ \frac{m}{2}\le
+ \frac{C m^2(\log N_{\mathrm{out}})^C}{s^6 A_s^2}
+ \sum_{\substack{u\in Q_{4N_{\mathrm{out}}},\,v\\|v-u|\le200s}} M(0,u;v,g).
+\]
+When we translate by $-u$ and exchange the two endpoints of the first arm, the summands at fixed $b=v-u$ become $M(0,-u;b,g)$, and since there are $\le Cs^3$ displacements $b$, we obtain~\eqref{eq:coarse}.
+\end{proof}
+
+\section{Joining with a remote boundary spin}\label{sec:wiredjoining}
+
+Now we record the changes that let us apply the two-arm comparison of~\cite[\S\S5--8]{Goel} in the ordered phase, where one outer endpoint is the boundary ghost $g$ rather than a lattice site on the disordered side. Since we carry out the entire comparison on finite graphs, we never need tightness for the component of $g$. On a first reading, one may skip the technical ghost-mark list in Lemma~\ref{lem:ghostmarks}, which we use in Appendix~\ref{app:joining}, and go straight from Lemma~\ref{lem:depletedpin} to Proposition~\ref{prop:remote}. Here we join the inner two-arm weight $I$ to the outer ghost weight $O$ with factor $A_r^{-2}$ so that~\eqref{eq:bondsum} bounds the left-hand side above by $m'(\beta)$.
+
+\begin{lemma}\label{lem:depletedpin}
+Let $F$ be as in Section~\ref{sec:ghostcut} with side sufficiently
+large at fixed $t,\beta$. On every $H\subseteq F$ the pin inequality
+\eqref{eq:localpin} holds in the bulk bands specified there.
+For each such patch $P\subseteq Q_s(z)$ and any surviving mark
+$i$ outside $Q_{8s}(z)$, including $g$,
+\[
+ \mathbb P_H^{0,0}(i\leftrightarrow P)
+ \le m_H(i\mid P+)^2
+ \le C K_s(H;z)^C G_H(i,V^z)^2/A_s.
+\]
+If a set is deleted at distance at least $s$ from $z+E_s$, the loss
+increases by at most a constant. For every pair of marks $i,j$,
+$W_F(i,j)[K_s(F-D;z)>u]\le C\exp(-cu)$ (for the unnormalized measure $W_F(i,j)$), with $D$ the marked component.
+\end{lemma}
+
+\begin{lemma}[Ghost-mark extensions of {\cite[\S\S5--8]{Goel}}]\label{lem:ghostmarks}
+Let $F$ be a finite plus-wired cube at fixed $\beta\in[\beta_c+t/2,\beta_c+t]$ with boundary outside $Q_{100N_{\mathrm{out}}}$ and side sufficiently large that $|G_F(u,v)-G(u,v)|\le r^{-100}$ for all $u,v\in Q_{6N_{\mathrm{out}}}$ and the local one-pin and log-cross-ratio bounds of Theorem~\ref{prop:p1-transfer} hold on all needed bulk configurations in $Q_{6N_{\mathrm{out}}}$ with twice their infinite-volume constants. Let $C_*>1$ be any fixed scale multiple, so that for every subgraph $J\subseteq F$ and all ordinary bulk sites $v,w\in Q_{6N_{\mathrm{out}}}$ with $1\le |v-w|\le C_*r$,
+\begin{equation}\label{eq:bulk}
+ G_J(v,w)\le G_F(v,w)\asymp A_{|v-w|},\qquad
+ G_F(v,w)\le C G_c(v-w).
+\end{equation}
+Regard the boundary ghost $g$ as exterior to every local cube and band centered in $Q_{4N_{\mathrm{out}}}$ of radius at most $C_* r$. Then the following estimates hold for every subgraph $H\subseteq F$ (with band loss $K_l(H;z)$ defined with reference $F$ as in~\eqref{eq:loss-def} below, and $V_l^z$ uniform on $z+E_l$), with constants independent of $t,\beta$ and the side of $F$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{Band projection and cut (ghost-mark version of \cite[(5.5)--(5.6)]{Goel}).} For $z\in Q_{4N_{\mathrm{out}}}$, $l\le C_*r$, $K=K_l(H;z)$, and $S$ of uniform integer radius in $[7l/2,4l]$, whenever $|i-z|\le l$ or $|i-z|\ge 8l$ (including $i=g$ as exterior),
+\begin{equation}\label{eq:g-55}
+ \mathbb E_S\, p_S(i)^2 \le C K^P \frac{G_H(i,V_l^z)^2}{A_l},
+ \qquad \mathbb E_S\, c_S^2 \le \frac{C K}{A_l},
+\end{equation}
+and for $|i-z|\le l$ and $|j-z|\ge 8l$ (including $j=g$),
+\begin{equation}\label{eq:g-56}
+ G_H(i,j) \le C K^P \frac{G_H(i,V_l^z)\, G_H(j,V_l^z)}{A_l}.
+\end{equation}
+\item \emph{Pin and confinement bounds (ghost-mark version of \cite[(5.9)--(5.10)]{Goel}).} Suppose $|i-z|\le l$ or $|i-z|\ge 8l$ as in~\textup{(i)}, $P$ lies across all layers of radii in $[7l/2,4l]$ about $z$ from $i$ (for $i=g$, $P\subseteq Q_{\lceil 7l/2\rceil-1}(z)$) and $m_H(w\mid P+)\le u$ on $z+E_l$ with $u\le c\sqrt{A_l/K}$. Then
+\begin{equation}\label{eq:g-59-510}
+ m_H(i\mid P+) \le C K^{b_*}\frac{u}{A_l}\,G_H(i,V_l^z),
+ \qquad
+ W_H(i,V_l^z)[\text{hits }P] \le C K^{b_*}\frac{u^2}{A_l}\,G_H(i,V_l^z).
+\end{equation}
+\item \emph{Protected cut (ghost-mark version of \cite[Proposition~5.5, (5.11)]{Goel}).} Under the surface-cut hypotheses of \cite[Proposition~5.5]{Goel} on $H_0\subseteq F$ at scale $l\le C_* r$ with $L\ge L_0(K_0,C_{\mathrm{surf}})$ and $l\ge 2L$ (with $K$ the tube loss of \cite[(5.2)]{Goel}), with prohibited set $P=Q_{\lfloor l/L\rfloor}$ when $i$ is exterior (allowing $i=g$) and $P=\mathbb Z^3\setminus Q_{Ll}$ when $i$ is interior (allowing $j=g$),
+\begin{equation}\label{eq:g-511}
+ I \le C(K_0,C_{\mathrm{surf}})\,\frac{G_F(j,V_l)}{A_l}\, W_{H_0}(i,V_l)\bigl[D\cap(T\cup P)=\varnothing\bigr].
+\end{equation}
+\item \emph{Reverse product bound (ghost-mark version of \cite[Lemma~7.11, (7.1)]{Goel}).} If $l\le C_*r$ is a power of two with $l\ge 2^\ell$ and $\ell\ge\ell_0(R_0,K_1)$ as in \cite[Lemma~7.11]{Goel}, $|i|\le l$, $|j|\ge 8l$ (including $j=g$), $G_H(i,\cdot)\le R_0 G_H(i,V_l)$ and $G_H(j,\cdot)\le R_0 G_H(j,V_l)$ on $E_l$, and $K_l(H;v)\le K_1$ for the four translations $v\in\{0,ue_1,ue_2,ue_3\}$ of the nested dyadic grid ($u=2^{-\ell}l$; here $v$ translates the grid, not the band center), then
+\begin{equation}\label{eq:g-71}
+ G_H(i,j) \ge c_2\,\frac{G_H(i,V_l)\,G_H(j,V_l)}{A_l}.
+\end{equation}
+\item \emph{Intact tube lower bound (ghost-mark version of \cite[Lemma~8.5, (8.3)]{Goel}).} For a fixed polygonal path $\Gamma$ and relative width $\delta_{\mathrm{tub}}\in(0,1]$, a tube $T=(s\Gamma)^{(\delta_{\mathrm{tub}}s)}\cap\mathbb Z^3$ of scale $s\le C_*r$, with $s$ sufficiently large at fixed $\Gamma$ and $\delta_{\mathrm{tub}}$, whose interior is intact in $H\subseteq F$ at coupling $\beta$, with $z,z'\notin(s\Gamma)^{(2\delta_{\mathrm{tub}}s)}$ (allowing $z'=g$), and measures $U$ on $N_1$ and $V$ on $N_2$ of mass at most one as in \cite[Lemma~8.5]{Goel}, with $c_\Gamma>0$ depending only on $\Gamma$ and $\delta_{\mathrm{tub}}$,
+\begin{equation}\label{eq:g-83}
+ G_H(z,z') \ge c_\Gamma\,\frac{G_H(z,U)\,G_H(V,z')}{A_s}.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proposition}\label{prop:remote}
+Fix $0<\alpha<\nu/2$, $0<\eta<1/10$, and $C_0>1$. There exist $c>0$ and $t_0>0$ (depending on $\eta,C_0,\alpha$) such that for all $0<t<t_0$ and every $\beta\in[\beta_c+t/2,\beta_c+t]$ the following holds. Let $r=\lfloor t^{-\nu+\alpha}\rfloor$, $x=0$, $y=e_1$, $r/C_0\le |a|,|b|\le C_0 r$, and $|y'|\le200r^{1-3\eta}$.
+For any set $\Lambda$ of at most $r^{C_0}$ lattice points $a'$
+with $r\le |a'|\le4N_{\mathrm{out}}$, put
+\[
+ I=M(x,a;y,b),\qquad O=\sum_{a'\in\Lambda}M(0,a';y',g).
+\]
+If $I,O\ge r^{-C_0}$, then
+\begin{equation}\label{eq:join}
+ \sum_{a'\in\Lambda}M(x,a';y,g)\ge c\,I O/A_r^2 .
+\end{equation}
+\end{proposition}
+
+
+For a grid of nested dyadic cubes we define the finite-volume band loss relative to $F$ by
+\begin{equation}\label{eq:loss-def}
+ d_J(B)=G_F(V_B,V_B)-G_J(V_B,V_B),\qquad
+ K_l(J)=1+\sum_{\substack{u\le l\\u\ {\rm dyadic}}}
+ (u/l)^{3+\nu_0} A_l^{-1}
+ \sum_{\substack{B\subseteq E_l\\{\rm side}(B)=u}} d_J(B),
+\end{equation}
+where $0<\nu_0<p_--1$ (with $K_l(J;z)$ defined on $z+E_l$). Meanwhile we keep denominators under deletion and set missing rows to zero. We also use the tube variant~\cite[(5.2)]{Goel} with the same reference $F$, weights, and omissions as in~\cite[\S5.1]{Goel}.
+
+In Appendix~\ref{app:joining}, we prove Lemmas~\ref{lem:depletedpin}--\ref{lem:ghostmarks} and Proposition~\ref{prop:remote} by adapting~\cite[\S\S5--8]{Goel} to the ordered phase with remote endpoint $g$. Across every band loss~\eqref{eq:loss-def}, we take the finite plus-wired box $F$ itself as our reference graph, where bulk correlations satisfy~\eqref{eq:bulk} up to scale $C_* r$. In the finite-graph exponential loss tail that adapts~\cite[Lemma~12.1]{Huang}, the endpoint factor is $|2(D_0)_i(D_0)_j| \le 2$ and needs no domination of the $g$-row, so that the exponential moment bound is uniform even when one mark is $g$. Moreover, throughout~\cite[\S\S7--8]{Goel}, every application of~\cite[(F2)]{Goel} acts only on pairs of ordinary bulk sites inside $Q_{6N_{\mathrm{out}}}$, whereas $g$ enters strictly as an exterior mark whose neighbors lie outside $Q_{100 N_{\mathrm{out}}}$.
+
+\section{Spontaneous magnetization and positive fields}\label{sec:eos}
+
+\subsection{Integration on the ordered side}
+Now we combine the outer weight $O$ from Lemma~\ref{lem:ghostcut}, the inner heated two-arm weight $I$ from Corollary~\ref{cor:p1-arm}, and the remote-ghost joining estimate Proposition~\ref{prop:remote} so that we obtain the ordered differential inequality~\eqref{eq:ineq} and integrate it over $[\beta_c+t/2, \beta_c+t]$.
+
+Suppose that for some $\epsilon>0$ along a sequence $t\downarrow0$ we have
+\[
+ m_+(\beta_c+t)\le t^{\nu\Delta+\epsilon}.
+\]
+Here we keep the scales of Section~\ref{sec:ghostcut} across $[\beta_c+t/2,\beta_c+t]$, and we choose $\eta$ small and then $\alpha$ small, both fixed independently of the sequence. By monotonicity and $A_r=r^{-p+o(1)}$, we have uniformly
+\[
+ \frac{m^2}{A_r}\le t^{2\epsilon+\alpha p+o(1)},
+ \qquad
+ \frac{r^3 A_r^2}{s^3 A_s^2}=r^{3\eta(3-2p)+o(1)},
+\]
+so that $m^2/A_s=o(1)$ and the product of those two ratios decays as a power of $t$ whenever $3\nu\eta(3-2p)<\epsilon$.
+
+At almost every $\beta$ where $m'\le t^{-2}$, we apply Lemma~\ref{lem:ghostcut}. Since $M(0,a;b,g)\le G(0,a)m$ by exposure and Griffiths' inequality, when we discard $|a|<r$ we lose $\le C m U_r$, which relative to~\eqref{eq:coarse} is $\le C(\log N_{\mathrm{out}})^C$ times the product of the two displayed ratios. Then we set $y'=b$ from Lemma~\ref{lem:ghostcut}, so that the remaining outer family satisfies
+\[
+ O\ge c\,s^3 A_s^2/(m(\log N_{\mathrm{out}})^C).
+\]
+Next we apply Corollary~\ref{cor:p1-arm} with $\eta$ in place of $\epsilon$ on our finite wired boxes $F$ at fixed $t,\beta$. For the two terminals $a_0,b_0$ at distances comparable to $r$, in every sufficiently large box we have
+\[
+ \max\{M_F(0,a_0;e_1,b_0),M_F(0,b_0;e_1,a_0)\}
+       \ge c_\eta A_r r^{-E-\eta}.
+\]
+Since each term has a limit by~\eqref{eq:four-marks}, when we pass to the limit of the maximum and pick the larger orientation we get $I\ge c_\eta A_r r^{-E-\eta}$, since we need convergence of even spin moments at fixed marks alone.
+
+Since all floors are inverse polynomial in $r$ and there are $\le C N_{\mathrm{out}}^3$ outer labels, which is polynomial in $r$, we fix the constants of Proposition~\ref{prop:remote} before taking $t$ small. By~\eqref{eq:bondsum}, the left-hand side of~\eqref{eq:join} is $\le m'$, so that we have
+\begin{equation}\label{eq:ineq}
+ m m'\ge \frac{c}{(\log N_{\mathrm{out}})^C}\,\frac{s^3 A_s^2}{A_r} r^{-E-\eta}
+    =r^{3-p-E-\eta(1+3(3-2p))+o(1)}.
+\end{equation}
+When $m'>t^{-2}$, we check that~\eqref{eq:ineq} still holds: from~\cite[Theorem~2.1]{DCT} we have $m\ge c\sqrt t$ and thus $mm'>c t^{-3/2}$. If $3-p-E>0$, then the right-hand side of~\eqref{eq:ineq} is $\le t^{-\nu(3-p-E)+o(1)}=t^{-(1-\nu p)+o(1)}\ll t^{-3/2}$ since $1-\nu p<1<3/2$; if $3-p-E\le 0$, then the right-hand side of~\eqref{eq:ineq} tends to $0$.
+
+Since $m^2$ is increasing with almost-everywhere derivative $2mm'$, its total increase over $[\beta_c+t/2,\beta_c+t]$ is $\ge$ the integral of $2mm'$. When we integrate~\eqref{eq:ineq} over that half interval, we derive
+\[
+ m_+(\beta_c+t)^2\ge
+ t^{\,\nu p+\alpha(3-p-E)+(\nu-\alpha)\eta(1+3(3-2p))+o(1)} .
+\]
+Then we pick $\eta$ and $\alpha$ small enough that the two fixed corrections sum to $< \epsilon$, which contradicts our assumption $m_+(\beta_c+t)^2\le t^{\nu p+2\epsilon}$. When we combine the resulting lower bound with Theorem~\ref{thm:p1-upper}, we conclude that $m_+(\beta_c+t)=t^{\nu\Delta+o(1)}$.
+
+\subsection{The ordered equation of state}
+For $h=t^{q+o(1)}>0$ with $0<q<\infty$, we set
+\[
+ l=\left\lfloor\min\{r,h^{-1/y_h}\}\right\rfloor,
+ \qquad w=\min\{\nu\Delta,q\Delta/y_h\}.
+\]
+Here we compare the spin at the origin to the model in $Q_l$ with plus boundary, where the zero-field mean is $\le C\sqrt{A_l}$ by Theorem~\ref{prop:p1-transfer}\textup{(i)} and Remark~\ref{rem:p1-window}. For every field between $0$ and $h$, if we treat the plus boundary as an additional field in~\cite[Corollary~1.3]{DSS}, then the field derivative of that box mean is $\le$ the free zero-field row sum in $Q_l$, which is $\le C U_l$ by Griffiths' inequality and stability, so that we have
+\[
+ m(\beta_c+t,h)\le C(\sqrt{A_l}+h U_l)
+                \le l^{-\Delta+o(1)} .
+\]
+For the lower bound, by monotonicity $m(\beta_c+t,h)\ge\max\{m_+(\beta_c+t),\, m(\beta_c,h)\}$. Here $m(\beta_c,h)=h^{\Delta/y_h+o(1)}$ by~\cite[Corollary~1.2]{LMX}, since the critical pair exponent exists by~\cite[(1.4)]{Goel}. When we take logarithmic limits and then let $\alpha\downarrow0$, we get $m(\beta_c+t,h)=t^{w+o(1)}$ across the crossover.
+
+Next we check that the limiting pressure difference is the integral of the plus magnetization over $[0,h]$. Because plus and free boundary pressures differ by $\le$ a surface term per volume, and at fixed field the box average of plus spin means tends to the infinite plus mean by comparison with smaller plus boxes around interior sites and exhaustion, we integrate the finite-volume identity and apply bounded convergence. Since the limiting plus mean is concave on $(0,\infty)$ by GHS, it is continuous there and is the field derivative of the pressure, so that we have
+\[
+ \tfrac12 h\,m(\beta,h/2)\le P(\beta,h)-P(\beta,0)\le h\,m(\beta,h),
+\]
+where both endpoints are $t^{q+w+o(1)}$. With $\beta_{\rm mag}=\nu\Delta$, $\delta=y_h/\Delta$, and the disordered-side identity $\gamma=(3-2\Delta)\nu$ from~\cite[Theorem~1.1]{Goel}, we derive
+\[
+ \beta_{\rm mag}(\delta-1)=\gamma,\qquad
+ 2\beta_{\rm mag}+\gamma=3\nu .
+\]
+
+
+
+\section{Discussion}\label{sec:discussion}
+
+We have proved the spontaneous magnetization exponent $\beta_{\mathrm{mag}} = \Delta/(3-E)$, the ordered-phase equation-of-state and magnetic excess-pressure exponents along every power-law field approach, and the two-sided Widom and hyperscaling identities on $\Z^3$. When we join these exponents with the disordered-side results of~\cite{Goel} and the critical isotherm of~\cite{LMX}, the magnetic scaling of the three-dimensional Ising ferromagnet is governed by the two primary CFT dimensions $(\Delta, E)$ of~\cite{Huang}.
+
+Theorem~\ref{thm:main} determines logarithmic exponents only, up to $t^{o(1)}$ factors. In our proof, sub-power factors enter at three steps: the sub-crossover window $r = \lfloor t^{-\nu+\alpha}\rfloor$ in Proposition~\ref{prop:p1-N}, the energy loss $r^{-E-\epsilon}$ in Corollary~\ref{cor:p1-arm}, and the logarithmic powers in Lemma~\ref{lem:ghostcut}, while the critical pair input~\eqref{eq:crit-powers} itself is known only up to $r^{o(1)}$. Whether these logarithmic bounds upgrade to Widom's full scaling equation of state~\cite{Widom65} is still open, which leads us to the following conjecture:
+
+\begin{conjecture}[Scaling form of the ordered equation of state]\label{conj:scaling}
+There exist a constant $B > 0$ and a continuous nondecreasing function $F_+ : [0, \infty) \to [1, \infty)$ with $F_+(0) = 1$ such that, for every fixed $x \ge 0$ (with $m(\beta_c + t, 0) := m_+(\beta_c + t)$),
+\[
+ m\bigl(\beta_c + t,\; x\, t^{\nu y_h}\bigr) = B\, t^{\nu\Delta}\bigl(F_+(x) + o(1)\bigr) \qquad (t \downarrow 0),
+\]
+and $F_+(x) = x^{\Delta/y_h + o(1)}$ as $x \to \infty$.
+\end{conjecture}
+
+Even the zero-field case $x = 0$ of Conjecture~\ref{conj:scaling}---the sharp two-sided power-law estimate $m_+(\beta_c + t) \asymp t^{\nu\Delta}$---remains open.
+
+A second direction is universality across couplings and lattices. Both the construction of the critical conformal scaling limit~\cite{CLMX,Huang} and our reflection arguments (in Lemma~\ref{lem:p1-elem}(b), the excursion bound~\eqref{eq:p1-excursion}, the infrared bound of Lemma~\ref{lem:cutoff}, and the intact-tube comparison~\cite[Lemma~8.4]{Goel}) rely on the isotropic nearest-neighbor cubic lattice $\Z^3$. Extending the ordered-phase exponents to anisotropic couplings or other three-dimensional lattices motivates the following open question:
+
+\begin{openquestion}[Universality across three-dimensional couplings and lattices]\label{oq:universality}
+Prove Theorem~\ref{thm:main}, with the same exponents $\Delta$ and $E$, for the nearest-neighbor Ising ferromagnet on $\Z^3$ with different coupling strengths $J_1, J_2, J_3 > 0$ in the three coordinate directions, for the nearest-neighbor model on the body-centered or face-centered cubic lattice, or for finite-range ferromagnetic pair interactions on $\Z^3$.
+\end{openquestion}
+
+For anisotropic nearest-neighbor couplings on $\Z^3$, Open Question~\ref{oq:universality} is the spontaneous-magnetization case of Simon's Problem~8B~\cite[p.~436]{Simon84}.
+
+\appendix
+\section{Local current estimates in a finite free box}\label{app:current}
+
+Since we need the annulus and capacity estimates of~\cite[Chapters~10--13]{Huang} only on a restricted range of configurations, we give the finite-volume argument below. Throughout Appendix~\ref{app:current}, a parenthesized number prefixed by H refers to~\cite{Huang}. For every loss, including after an erasure, we take a \emph{finite} homogeneous box at the new coupling as our reference graph, so that we never claim monotonicity of hit probabilities when the coupling changes.
+
+Let $N$ be the first excess scale in~\eqref{eq:p1-star}, and let $F=Q_M$ be the free box at coupling $\beta$ with pair correlation $G=G_F$. At each fixed $N$ and $\beta$, by free exhaustion we choose $M$ large enough that $Q_{2N}\subset F$ and
+\[
+  |G(x,y)-G_\beta(x-y)|\le N^{-100}
+  \qquad (x,y\in Q_{\lfloor N/3\rfloor}),
+\]
+with all constants below uniform over such $M$. In each application we may pick the bulk origin separately and we impose both conditions on its translated cubes. Then we hold that origin fixed throughout the application, since recentering individual bands shifts coordinates alone. Here we keep the critical units $A_r,U_r$ from the main text and we set $B_r=r^3 A_r^2$. On the bulk cube above, we have $G(x,y)\asymp A_{1\vee |x-y|}$ by~\eqref{eq:p1-star}, and by~\eqref{eq:crit-powers} the row and squared-row sums through radius $r$ are $\le C U_r$ and $\le C B_r$. Next we fix $0<\epsilon<\min(1/4,p_--1)$, $0<\xi<3/2-p_+$, and $\zeta=\epsilon/4$, so that for all $1\le u\le v$,
+\[
+ C^{-1}(v/u)^{3/2+\xi}\le U_v/U_u\le C(v/u)^{2-\epsilon},
+ \qquad B_u/B_v\le C(u/v)^{2\xi},
+\]
+and only these size bounds on the critical correlations are used throughout.
+
+When we form a graph $J$ by weakening or deleting bonds or sites of $F$, we set $G_J$ to have zero rows at missing sites. Here we write $q_J(x,T)$ for the probability that the component of $x$ in two independent vacuum currents meets $T$, and we abbreviate $q=q_F$. For nonnegative tests $\lambda,\mu$, we let $W_J^{\lambda,\mu}$ be the sum of the measures $W_J(i,j)$ of Section~\ref{sec:orderedresponse} weighted by $\lambda_i\mu_j$. Next we let $V_D$ be the uniform probability measure on $D$, and we compute all energies and capacities in Appendix~\ref{app:current} with the finite pair $G$: for nonempty $T$, $\operatorname{cap}(T)^{-1}$ is the minimum of $G(\pi,\pi)$ over probabilities $\pi$ on $T$, while $\operatorname{cap}(\varnothing)=0$.
+
+\begin{theorem}\label{thm:current}
+The following estimates apply inside $Q_{\lfloor N/1000\rfloor}$.
+For the annulus estimate this includes the ball $Q_{M_0R}$ around
+the chosen center. For the last estimate the viewers and target
+lie in this bulk and $l\le N/1000$. Integer radii are understood
+throughout.
+\begin{enumerate}
+\item Let $\lambda,\mu$ be probabilities supported in $Q_s$ and
+$Q_{M_0R}\setminus Q_R$, respectively, with energies at most
+$M_0 A_s,M_0 A_R$, and $R\ge2s$. Under the probability proportional
+to $W_F^{\lambda,\mu}$, except on an event of probability at most
+$C_a(s/R)^a$, the marked component $C$ satisfies
+\[
+ |C\cap E_r|\ge c U_r,\qquad
+ \max_{x\in E_r}G(x,\mathbf1_{C\cap E_r})\le C' B_r
+\]
+on at least a fraction $1-\theta$ of the powers of $2^{18}$ in
+$[64s,R/4096]$. Here $0<a<\infty$ and $0<\theta<1$ are prescribed,
+and constants may depend on $a,\theta,M_0$.
+\item For $T\subseteq Q_s(z)$ and $|v-z|\ge16s$ with $v,z$ and
+$Q_s(z)$ in the bulk,
+\[
+ q(v,T)\le C G(v,z)^2\operatorname{cap}(T).
+\]
+Also $q(v,Q_s(z))\le C G(v,z)^2/A_s$ in this geometry.
+\item Put $\mu_T=\operatorname{cap}(T)\pi_T$ for a minimizing
+probability $\pi_T$, $\mu_\varnothing=0$, and $u=G\mu_T$.
+For some absolute $c>0$ and every set $D$ of bulk sites,
+\[
+ \sum_{v\in D:\,u(v)<c} q(v,T\cap Q_l(v))
+       \le C B_l\operatorname{cap}(T),\qquad
+ |\{v\in D:u(v)\ge c\}|
+       \le C\sqrt{G(\mathbf1_D,\mathbf1_D)\operatorname{cap}(T)} .
+\]
+\end{enumerate}
+\end{theorem}
+
+\subsection{Tools on a band}
+
+Here we use the finite switching and positive prediction bounds~\cite[(2.4)--(2.9), Theorems~4.6, 7.1, and~9.2]{Huang}. For marks inside a coordinate cube with clearance $d\le N/2$, we get a local excursion bound of $C A_d$ in pair units. As in H Corollary~7.2, we reflect successively across each of the six exit faces so that bonds in each reflecting plane lie on one side only, and we fill the opposite half with coupling $\beta$ where needed. By Griffiths' inequality, the reflected pairs of H~(7.1) are $\le$ the infinite homogeneous pairs at distance $\ge 2d$, so that the axial majorant and~\eqref{eq:p1-star} give $C A_d$ on any subgraph $J\subseteq F$, and likewise at larger separations. By H~(9.3) on the diagonal, we see that the mean square of a bulk spin predicted from sites at distance $\ge d$ is $\le C A_d$, prior to any pin estimate.
+
+Next we let $p_S^J(i)$ be the supremum of $G_J(i,\pi)/\sqrt{G_J(\pi,\pi)}$ over probabilities $\pi$ on surviving sites of $S$, with $p_S^J(i)=0$ when no site of $S$ survives in $J$. Its square is subadditive in $S$ by entrywise positivity and Cauchy--Schwarz. By H~(4.13), deleting $S$ costs $\le 2p_S^J(i)p_S^J(j)$ in the pair $(i,j)$. That bound also gives the separator inequality. Once we isolate an intact box of radius $l$, the pair cost on its central half is $\le C A_l$. When we delete a cube of radius $s$ centered at $z$ in $F$, provided that all sites lie inside the pair-accuracy region, the cost between sites $a,b$ at distance $\ge 4s$ from $z$ is $\le C G(a,z)G(b,z)/A_s$, since both rows on the cube are bounded by constant multiples of their values at $z$ and the cube has pair floor $c A_s$.
+
+For $E_m(z)=z+E_m$ and $V=V_{E_m(z)}$, we fix a nested dyadic grid and define
+\[
+ d_J(B)=G(V_B,V_B)-G_J(V_B,V_B),\quad
+ K_m(z,J)=1+A_m^{-1}\sum_{b\le m}(b/m)^{3+\zeta}
+                     \sum_{B\subseteq E_m(z),\,{\rm side}(B)=b}d_J(B),
+\]
+where, here and below, sums over grid sides are dyadic; we use only bands and local auxiliary cubes inside the pair-accuracy region. We now prove the finite versions of H~(11.3), (11.4), and~(11.12): with $K=K_m(z,J)$, for $i\in Q_m(z)$, $j$ outside the open cube of radius $8m$ around $z$, and any outer set $T\subseteq F$,
+\begin{align}
+ \mathbb E_t p^J_{\partial Q_t(z)}(w)^2
+ &\le C K^P G_J(w,V)^2/A_m\quad(w=i,j),\label{eq:proja}\\
+ G_J(i,j)&\le C K^P G_J(i,V)G_J(j,V)/A_m,\label{eq:projb}\\
+ \mathbb P_J(Q_m(z)\leftrightarrow T)
+ &\le C K^P \sum_x V(x) q_J(x,T)/A_m,\label{eq:projc}
+\end{align}
+where $t$ is uniform on integer radii in $[7m/2,4m]$ and~\eqref{eq:projc} is for two vacua. By the triangle inequality, \eqref{eq:proja}--\eqref{eq:projb} extend to nonnegative combinations on either side.
+
+Here we check~\eqref{eq:proja}--\eqref{eq:projb} for our finite reference $F$, and we call a cube $B_b$ containing a surviving site $x$ passing if $d_J(B_b)\le (b/m)^\zeta A_b$. When every cube through side $b$ passes and $j=\log_2(m/b)$ is large, we claim that
+\[
+ \alpha_b=G_J(x,V_{B_b})/a_b\ge 1-C/j,\qquad
+ a_b=G(x,V_{B_b})\asymp A_b .
+\]
+For $y\in B_v\subset B_b$, when we translate the averaging cube in the infinite homogeneous pair we see that the symmetric difference meets $\le C\min(h^3,vh^2)$ points at scale $h$, so summing with $p_+<2$ gives
+\[
+ |G(y,V_{B_b})-a_b|\le C(v/b)A_b+2N^{-100}\le C'(v/b)A_b.
+\]
+Then we pick $d>0$ with $6d<\zeta$. If $b<2^{dj}$, then $b^3d_J(B_b)$ bounds the row loss directly. Otherwise we take consecutive dyadic sides $v_i\in[b2^{-dj},b2^{-dj/2}]$ ($1\le i\le n\asymp j$) and set $Z_i=V_{B_{v_i}}(C)/a_{v_i}$ under $W_J^{x,V_{B_b}}/a_b$.
+
+By the one-visit formula, the integral of $Z_i$ is $\ge \alpha_{v_i}-C2^{-cj}$, since on $B_{v_i}$ the normalized last row has bounded loss of mean $\le C2^{-(\zeta-3d)j}$ and the normalized first row has bounded second moment. By the two-visit bound H~(2.7), the integral of $Z_iZ_k$ ($i<k$) is $\le \alpha_{v_i}+C(2^{i-k}+2^{-cj})$. Indeed, in the order $i,k$ we bound the last two rows by $G$ and apply our translation bound twice so that we preserve coefficient one. In the reverse order, the two rows averaged on the larger cube cost $\le C A_{v_k}^2$ by the squared-row sum, which normalizes to $C A_{v_k}/A_{v_i}$, and the same bound controls diagonal moments. Once we integrate $(1-\sum_i Z_i/n)^2$, we get $\alpha_b\ge\min_i\alpha_{v_i}-C/j$, and under iteration $j$ grows by a factor $\ge 1+d/2$, so that we prove the claim.
+
+Now we take a layer interval of length $wm$ inside $[5m/2,5m]$, let $q_0$ be the maximum row from a mark $w_0$ on those layers, and let $h_0$ be its band average. Then we group sites by their first failing cube up to the largest dyadic side $\le \tau m$. At a failing side-$b$ cube, the passing child test costs $\le C q_0^2/A_b$ by Cauchy--Schwarz. There are $\le K(m/b)^{3+2\zeta} A_m/A_b$ such cubes, and each meets a $\le C b/(wm)$ fraction of the layers. At each final passing cube, H~(2.8) with the uniform cube test costs $\le C q_0 G_J(w_0,V_B)/A_b$. When we sum over $b$, the mean squared prediction is
+\[
+ \le C A_m^{-1}\bigl(K\tau^\epsilon q_0^2/w+\tau^{-3}q_0h_0\bigr),
+\]
+where we use singletons if $\tau m<1$. For bounded $m$, the singleton bound $|E_m|^2h_0^2$ is enough. Otherwise we take intervals of length $2^{-j-1}m$ moving toward the mark with gaps equal to the next length, and we let $P_j$ be their means. By the separator inequality and our local prediction bound, we have $q_j^2\le C2^{2j} A_m P_{j+1}$. Then we set $\tau=c_\lambda(2^{3j}K)^{-1/\epsilon}$ and apply Young's inequality so that
+\[
+ P_j\le\lambda P_{j+1}+C_\lambda 2^{Pj} K^P h_0^2/A_m .
+\]
+When we stop at length in $[8,16)$ with bound $|E_m|^2 h_0^2$ by singletons and pick $\lambda$ sufficiently small, we get~\eqref{eq:proja}, and by separation we get~\eqref{eq:projb}.
+
+For~\eqref{eq:projc}, when we erase all vacuum components meeting $T$, the mean pair loss kernel $Q_{J,T}$ is by switching the sum of expected outer products of successive rows at sites of $T$ in the graphs left by the earlier exposures, so that $Q_{J,T}$ is positive semidefinite with diagonal $q_J(x,T)$. On any hit whose final loss after we erase $Q_m(z)\cup T$ is $\le K_*$, we index each connecting component by its least marks $i\in T$ and $j\in Q_m(z)$ under fixed orderings. First we expose all components at earlier sites of $T$, we then expose those at earlier sites of $Q_m(z)$, and we write $D_{ij}$ for the remaining graph. By deletion monotonicity we have $K_m(z,D_{ij})\le K_*$. Then we keep that measurable event and drop the final condition so that we can use the conditional hit probability $G_{D_{ij}}(i,j)^2$, apply~\eqref{eq:projb}, and bound the loss factor by $C K_*^{2P}$ before we drop the indicator.
+
+When we sum over cube marks $j$ first, their squared band rows sum in expectation to $\le G(V,V)\le C A_m$. For the outer marks $i$, restoring the cube deletions before bounding their rows gives in expectation at most $Q_{J,T}(V,V)\le W=\sum V(x)q_J(x,T)$. Thus the good-hit probability is $\le C K_*^{2P} W/A_m$. By the same kernel bound and summable grid weights, erasing $T$ first adds $\le CW/A_m$ in expectation to $K$. Conditional on that exposure $\mathcal F_T$, the hit event $H$ is determined and erasing $Q_m(z)$ adds bounded conditional mean loss by our excursion bound. With $\Delta_T$ and $\Delta_Q$ for the two nonnegative increments, we have
+\begin{align*}
+ \mathbb E[\mathbf1_H K_{\rm fin}]
+ &=K\mathbb P(H)+\mathbb E[\mathbf1_H\Delta_T]
+   +\mathbb E[\mathbf1_H\mathbb E(\Delta_Q\mid\mathcal F_T)]\\
+ &\le (K+C)\mathbb P(H)+CW/A_m ,
+\end{align*}
+since $\mathbb E[\mathbf1_H\Delta_T]\le\mathbb E\Delta_T$. Once we set $K_*=2(K+C)$, by Markov's inequality the discarded hit probability is $\le \mathbb P(H)/2+CW/(K_* A_m)$. When we add our good-hit bound and absorb $\mathbb P(H)/2$, we get~\eqref{eq:projc} with a larger exponent.
+
+\subsection{Volume and potential in the finite box}
+
+First we record the exponential loss tail we need for multi-site tests. For any symmetric entrywise nonnegative matrix $B$ of bulk support, we set $\lambda_B=\|G^{1/2}BG^{1/2}\|_{\rm op}$ and $L_B^2=\operatorname{tr}(BGBG)$. On any $J\subseteq F$ and nonnegative tests $i,j$, we have
+\begin{equation}\label{eq:exptails}
+ \int e^{v B:(G_J-G_{J-C})}\,dW_J^{i,j}(C)
+ \le C'\sqrt{G(i,i)G(j,j)}\, e^{C' v^2 L_B^2},
+ \qquad 0\le v\lambda_B\le c .
+\end{equation}
+Here we prove~\eqref{eq:exptails} by repeating the finite two-copy step of Appendix~\ref{app:joining} on $J$, where Griffiths' inequality dominates both Wick sums by those with $G$, and for general tests the factor $2D_0(i)D_0(j)$ has $L^2$ norm $\le C\sqrt{G(i,i)G(j,j)}$ by the fourth-moment bound. Hence we apply Cauchy--Schwarz and halve the allowed range of $v$. That point-mark calculation in Appendix~\ref{app:joining} is algebraic and needs neither Appendix~\ref{app:current} nor pin bounds.
+
+For a single band loss matrix, the total entry mass is $O(1/A_m)$. When we apply Jensen's inequality
+\[
+ (b/m)^6\sum_{U,V}G(V_U,V_V)^2
+ \le m^{-6}\sum_{x,y\in E_m}G(x,y)^2\le C A_m^2
+\]
+over whole side-$b$ grid cubes and sum the weights $(b/m)^\zeta$, we get $L_B\le C$. For a sum of $n$ such positive semidefinite tests at separated radii, including our diagonal tests below, we see that $L_B^2\le Cn$ and $\lambda_B\le C$. Indeed, two tests at radii $u<v$ with $v/u\ge 64$, supported between one and seven times their radii, have cross trace $\le C A_v/A_u$ from the mass bounds. Factoring through the direct sum of square roots shows that the block $B_u^{1/2}GB_v^{1/2}$ has squared Hilbert--Schmidt norm equal to that cross trace, so that the row sums of block norms of the full direct-sum operator are bounded.
+
+\paragraph{One band}
+Here we take opposite tests $i,j$ of mass $\le 1$ inside $Q_r$ and outside the open cube of radius $8r$, with $G$-energies $\le M_1 A_r$, and we assume $K_r(J)\le M_1$. Then we place independent rate-one clocks on $E_r$, we erase all components of two vacua on $J$ meeting sites rung by time $v$, and we write $J_v$ for the remaining graph. Now we claim that for every $1\le h\le r$,
+\begin{equation}\label{eq:clock}
+ \mathbb E G_{J_{1/U_h}}(i,j)
+ =\int e^{-|C\cap E_r|/U_h}\,dW_J^{i,j}(C)
+ \le C_{M_1}(h/r)^c A_r,
+\end{equation}
+where we get the equality by exposing the marked component first. Next we let $\mathbb E_*$ be the average over $v$ uniform in $[0,1/U_h]$, the clocks, and the vacua. For either test $i$, we set $f=G_{J_v}(i,\cdot)$ on $E_r$ and have
+\[
+ f\le C A_r,\qquad \mathbb E_*\sum_{E_r}f^2\le M_1 U_h A_r .
+\]
+Here separation, and the axial cap for more distant sites, give the first bound, while single-site erasure in the remaining vacua makes the negative time derivative of $\mathbb E G_{J_v}(i,i)$ equal to the sum of expected squares.
+
+Next we spell out the passing-cube estimate so that we never need diameter control on erased components. Here we fix $\omega=\epsilon/64$, and we test cubes with threshold $(b/h)^\omega A_b$ up to the largest dyadic side $S\le\tau h$ for small $\tau$. On a first-failing cube, the passing child and H~(2.8) cost $\le C(A_r/A_b) f(V_B)$ per cube, just as for top passing groups. Then we let $\mathbb E_B$ be the average over side-$b$ grid cubes meeting the layers, so that the contribution to the average squared projection divided by $A_r$ is
+\[
+ \le C(r/b)^2(A_r/A_b)\,\mathbb E_B\mathbb E_*[
+ \mathbf1_{\rm fail} f(V_B)/A_r],\qquad
+ \mathbb E_B\mathbb E_*[(f(V_B)/A_r)^2]\le C_{M_1} U_h/U_r.
+\]
+For top passing groups we drop the indicator. Since $S\asymp h$ and $(r/b)^2(A_r/A_b)\sqrt{U_b/U_r}=\sqrt{(r/b)A_r/A_b}\le C(b/r)^{\epsilon/2}$, their cost is $O_{M_1}((h/r)^{\epsilon/2})$. Bounded $h$ follows from singletons and the summed squares, while $h/r$ bounded below follows from the pair bound.
+
+Now we let $y$ be a corner of $B$ and set $d=\lceil C_0 b(h/b)^{2\omega}\rceil$, and we pick $C_0$ large, then $\tau$ small so that $32d\le h$, and then $h/r$ small enough that all enlarged cubes sit inside $E_r$. Thus we bound the normalized projection costs in four pieces:
+\begin{enumerate}
+\item Cubes whose initial deficit exceeds one-third of the failure threshold, or where $K_d(y,J)>2$, form a fraction $\le$
+\[
+ C_{M_1}\big[(r/b)^\zeta(h/b)^\omega A_r/A_b+
+                    (r/d)^\zeta A_r/A_d\big].
+\]
+In the second term, each grid cube enters the $d$-band count $\le C(d/b)^3$ times, so the pointwise row bound gives cost $C_{M_1}(b/r)^{2\epsilon-\zeta-3\omega}$.
+\item The extra loss from clocks inside $Q_{16d}(y)$ alone has mean $\le C B_d/U_h$ when we sum the squared single-site row bound over $Q_{16d}(y)$. Since $B_d/B_b\le C d/b$, the probability that it exceeds one-third of the threshold is $\le C(h/b)^{3\omega}U_b/U_h$, so by Cauchy--Schwarz the cost is $C_{M_1}(b/r)^{\epsilon/2}(h/b)^{3\omega/2}$.
+\item Unless a component flagged farther away enters $Q_d(y)$, we isolate $Q_{\lfloor d/2\rfloor}(y)$ in the graph left by the near clocks and apply our prediction bound so that the remaining changes are $\le C A_d$, which is below one-third of the threshold by our choice of $C_0$.
+\item For that intrusion event $I$, at fixed time we have the exact finite exposure identity
+\[
+ \mathbb E[\mathbf1_I f(V_B)]
+ =\int e^{-v|C\cap E_r|}
+      \mathbb P_{J-C}(I)\,dW_J^{i,V_B}(C),
+\]
+where we put fresh clocks on the remainder and the marked component has no flag. From a site in the $d$-band, the probability that it reaches a far flag within $2h$ of $y$ is $\le C B_h/U_h$ by the single-site switch, whereas a more distant flag costs $\le C A_h$ by excursion, so~\eqref{eq:projc} gives $\mathbb P_{J-C}(I)\le C K_d(y,J-C)^P A_h/A_d$. Since $K_d(y,J)\le2$, by~\eqref{eq:exptails} the portion with $K_d(y,J-C)>C_1(1+\log(r/b))$ has mass $\le C_{M_1}A_r(b/r)^6$ for large $C_1$, which contributes $\le C_{M_1}(b/r)^4$ after normalization. On the complement we insert the probability bound and drop the restriction. The remaining integral is the mean surviving row, so when we combine our second-moment estimate with the top-side bound at $h$, $(h/b)^2(A_h/A_b)^2\le C(b/h)^{2\epsilon}$, and $A_b/A_d\le C(h/b)^{3\omega}$, the cost is
+\[
+ C_{M_1}(1+\log(r/b))^P
+ (h/r)^{\epsilon/2}(b/h)^{2\epsilon-3\omega}.
+\]
+\end{enumerate}
+The sum over dyadic $b$ is $O_{M_1}((h/r)^c)$ for some $c>0$. We apply the separator inequality on the layers to both tests along with Cauchy--Schwarz. By deletion monotonicity, the terminal mean is $\le$ the time average, which gives~\eqref{eq:clock}.
+
+\paragraph{Many bands}
+Here we let $n$ be the number of radii in item~(1) of Theorem~\ref{thm:current} and let $\mathbb P_W$ be its normalized law, with normalizer $G(\lambda,\mu)\asymp A_R$ and we absorb bounded $n$ into the final constant. By~\eqref{eq:exptails} and the separated trace bound, outside probability $C_L e^{-Ln}$ we have
+\[
+ \sum_r\sum_{u=r/64,r,64r} K_u(F-C)\le C_L n ,
+\]
+since after division the prefactor is $\le C\sqrt{A_s/A_R}\le C e^{Cn}$. Next we set $I_r=V_{E_{r/64}}$, $O_r=V_{E_{64r}}$, and $T_r(J)=G_J(I_r,O_r)/A_r$. Once we apply~\eqref{eq:projb} at successive cuts, the first link into each new pair of bands costs the receiving band scale and the last link costs $C A_R$. On any subset of radii with $K_{r/64}(J),K_{64r}(J)\le M_1$ we obtain
+\[
+ G_J(\lambda,\mu)\le C A_R\prod_{r\ \mathrm{selected}}
+                          (C_{M_1}T_r(J)).
+\]
+
+Now we fix $\vartheta>0$ and any subset of $\ge \vartheta n$ radii, and we flag each selected band through time $1/U_{\lfloor\eta r\rfloor}$ for small fixed $\eta$, after first dropping $r<2/\eta$, so that for large $n$ there are $k\ge\vartheta n/2$ radii left. In two vacua we erase the flagged components in turn, and we write $J_r,J'_r$ for the graphs before and after step $r$ and $J$ for the final graph. Then we set
+\[
+ Z=\mathbb E G_J(\lambda,\mu)=\int \exp\!\Bigl(-\sum_r |C\cap E_r|/U_{\lfloor\eta r\rfloor}\Bigr)\,dW_F^{\lambda,\mu}(C),
+\]
+where the sum is over retained steps, and we suppose for contradiction that $Z\ge e^{-D n} A_R$ with $D$ fixed large.
+
+Next we tilt the clock-and-vacuum law by the density $G_J(\lambda,\mu)/Z\le C e^{Dn}$. When we expose $C$ first by reverse exposure, its tilted marginal has density $\le C'e^{Dn}$ relative to $\mathbb P_W$, and conditional on $C$ the remaining flags and vacua are fresh on $F-C$. Our earlier loss bound transfers to that tilted marginal once $L>D+2$. Conditional on $C$, each additional mean band loss from flags separated by a fixed fraction of the band radius is bounded: the pair loss is the marked hit mass, which is $\le C A_u$ by excursion from the radius-$u$ band for close pairs and by the pair bound for distant pairs, and summing the grid weights gives a uniform constant. Since deleting $C$ can only increase band losses, with tilted probability $\ge 7/8$ we have
+\[
+ \sum_r(K_r(J_r)+K_{r/64}(J)+K_{64r}(J))\le C_D n
+\]
+over the retained flagged bands.
+
+Also, the tilted probability that $G_J(\lambda,\mu)<e^{-(D+1)n}A_R$ is $\le e^{-n}$. Independently of $\eta$, we choose $M_1$ large to rule out $\le k/4$ bad triples and then $\delta_1$ small via our product bound on $J$ to rule out another $\le k/4$, so that with tilted probability $\ge 1/2$ there are $\ge k/2$ steps where $K_r(J_r)\le M_1$ and $T_r(J'_r)\ge\delta_1$. Under the original law, by~\eqref{eq:clock} and successive conditioning that count has probability $\le 2^k(C_{M_1}\eta^c/\delta_1)^{k/2}$, which contradicts the tilted lower bound once $\eta$ is small since the density is $\le C'e^{Dn}$. Thus $Z<e^{-Dn}A_R$, and when we choose the volume threshold so that its ratio to $U_{\lfloor\eta r\rfloor}/U_r$ is $\le 1$, the probability that we fail the volume test on our subset is $\le C e^{-(D-1)n}$.
+
+For the potential test, we pick $0<b_0<2\xi$. At each selected radius and each side-$b$ grid cube $B$ ($b=2^{-j}r$) meeting $E_r$, we test with the diagonal matrix $\mathbf1_B/U_b$, whose deletion loss is exactly $|C\cap B|/U_b$, whose trace cost is $O(b^3 B_b/U_b^2)=O(1)$, and whose mass is $\le C/A_r$. On the event that $\ge \vartheta n$ radii contain some cube with $|C\cap B|>M_2 2^{j b_0}U_b$, we apply~\eqref{eq:exptails} to one offending cube per such radius and sum over choices so that the probability is $\le$
+\[
+ C e^{Cn}\sum_{k\ge\vartheta n}\binom nk
+      \left(\sum_{j\ge0}C 2^{3j}e^{-cM_2 2^{j b_0}}\right)^k \le C_L e^{-Ln}
+\]
+for large $M_2$. At every remaining radius we sum by shells around each $x\in E_r$, so that the potential is $\le C M_2\sum_{b\le r}(r/b)^{b_0} B_b\le C' M_2 B_r$. Finally we take $\vartheta=\theta/2$, apply a union bound over subsets for the volume test, and choose $D,L$ sufficiently large; since $\log(R/s)\le C(1+n)$, we obtain item~(1) of Theorem~\ref{thm:current}.
+
+\subsection{Local relative rows and hits of arbitrary sets}
+
+Now we apply folding inside an intact region of a domain with holes. First, if $Q_d$ is intact, then the row to any outside mark is comparable throughout $Q_{cd}$ for small absolute $c$, since the finite folding argument for H~(10.1) only swaps equally weighted edge copies inside $Q_d$. In each of three successive folds at scales $64l,4l,l$ with $l=\lfloor cd\rfloor$, we choose an allowed normal outside the span of the earlier normals. For fixed normals the three levels are determined by the endpoint, so that we bound the row by $C l^{-3}$ times the row sum over the shell of distances $22l$ to $138l$ around the starting point. For small $c$, that shell and the comparison point both lie in the central quarter, where their mutual pairs are $\ge c' A_l$, since the isolation loss $C A_d$ is below half the bulk floor, and the shell row sum is $\le C U_l$. By H~(2.8) with the shell indicator, we bound that outside row sum by $C l^3$ times its value at the comparison point. Bounded scales follow along an intact path, and we need equal couplings only where the folds happen.
+
+Next we prove the two-hole estimate H~(10.2) in local units. Here we allow inner deletions meeting $Q_{s-1}$ and outer deletions outside the internal bonds of $Q_L$ with $L/s$ large, and we write $H,K,D$ for the graphs with, respectively, only inner, only outer, and both deletions. For $|x|<s$ and $|a|\ge L$, we set $\alpha_x=G_H(x,2se_1)/A_s$ and $h_a=G_K(0,a)$. The folding cubes and separating layers must lie inside the pair-accuracy region, while, $a$ may sit farther out and outer deletions may reach $\partial F$, so that we keep the actual row $h_a$ and do not compare it to $A_{|a|}$. Now we claim that
+\begin{equation}\label{eq:relative}
+ G_D(x,a)\asymp\alpha_x h_a .
+\end{equation}
+Here we set $m=M_2s$ with $M_2$ large and then take $L/m$ large. On $P=\{m\le|z|\le2m\}$, the inner deletion costs $\le C A_m^2/A_s$. That leaves a pair floor of $c A_m$. Similarly the shell at $L/2$ has floor $c A_L$, and its removal costs $\le C A_L$ on $P$ by positive prediction, so the floor stays in $D$. Along a chain of intact cubes from $2se_1$ to $P$ in $H$, we have $G_H(x,z)\asymp_{M_2}\alpha_x A_m$ on $P$. Once we separate on $P$, the row from $x$ to the $L/2$-shell is $\le C_{M_2}\alpha_x A_L$, so outer deletion costs $\le C_{M_2}\alpha_x A_L$ in the row to $P$. Inside $K$, our intact comparison keeps the outside row comparable to $h_a$ on $Q_{2m}$ while $Q_s$ has pair floor $c A_s$. Hence inner deletion costs $\le C h_a A_m/A_s$ in that row on $P$, since each positive prediction is $\le$ the maximum separator row over the square root of its pair floor. The same bound on positive predictions gives the preceding shell-removal and outer-deletion costs. Thus relative bounds hold even for small escape rows. Then we separate on $P$ for the upper bound and apply H~(2.8) with its indicator and $G(V_P,V_P)\le C A_m$ for the lower bound. Thus we get~\eqref{eq:relative}, while zero rows follow from the upper bound.
+
+\paragraph{Other components after a hit}
+Here we translate the target center to $0$, take $T\subseteq Q_s$, $l=32s$, $|v|\ge16l$, and $g_v=G(0,v)$, and suppose that for some $L\ge1$,
+\begin{equation}\label{eq:relativehit}
+ q(x,T)\le L(A_l/g_v)^2 q(v,T)
+                   \qquad(l\le |x|\le7l),
+\end{equation}
+where we use only local $v$ in the range below. Next we let $\mathbb E_*$ condition on the positive-probability event that the vacuum component $C_v$ hits $T$, and we show that
+\begin{equation}\label{eq:posthit}
+ \mathbb E_* K_l(0,F-C_v)\le C(1+\sqrt L).
+\end{equation}
+First we order $T$ and let $D_i$ be the complement of the earlier components. When $i$ is the first site of $C_v\cap T$, conditional on $D_i=D$ the connection weight is $G_D(v,i)^2$ and switching gives sources $vi,vi$. When we reverse the exposure of two disjoint components, we get
+\[
+ G_D(v,i)^2\mathbb E_D^{vi,vi}G_{D-C_v}(x,y)
+    =G_D(x,y)\mathbb E_D^{xy,0}G_{D-C_x}(v,i)^2 .
+\]
+By $a^2-b^2\le 2a(a-b)$ ($0\le b\le a$) and H~(2.6), the loss times the hit weight is $\le 2 G_D(v,i)G_D(v,x)G_D(i,y)$. For $x,y$ in our band, we sum and average over earlier exposures so that we get $\le C g_v Q_{F,T}(v,y)\le C\sqrt L A_l q(v,T)$ by~\eqref{eq:relativehit}, which bounds the cost when we delete $C_v$ after the earlier deletions.
+
+To control the earlier deletions themselves, we condition on $C_v$ first, draw two vacua on $D=F-C_v$, and let $B$ be the union of their components meeting $T$, so that $B$ contains all earlier components. All grid sides and auxiliary radii in sums below are dyadic. For $0\le a\le1/2$, we take the enlarged band of radii $(2-a)l$ and $(6+a)l$, we let $D_j(a;H)$ be $(j/l)^3$ times the sum of $d_H$ over whole side-$j$ grid cubes in that band, and we set
+\[
+ X(a;H)= A_l^{-1}\sum_{j\le l}(j/l)^{\zeta/2}D_j(a;H).
+\]
+Now we claim that for $a<b\le1/2$ and $M_3\ge2$,
+\[
+ \mathbb E[X(a;F-B)\mid C_v]
+ \le C_{M_3}(b-a)^{-2}+(C/M_3) X(b;D).
+\]
+Here we set $h=(b-a)l/32$. For $j>h$ we use $C A_j$, whereas for $j\le h$ we apply the intact-cube bound around a cube corner $y$ up to distance $h$ or the first approach of $B$, so that the loss is $\le C A_{\lfloor h\rfloor}+C\sum_{j\le t\le4h}A_t\mathbf1_{\{Q_t(y)\cap B\ne\varnothing\}}$. When $K_t(y,D)\le M_3+1$, by~\eqref{eq:projc} and local excursion at distance $\asymp l$, the conditional hit probability in that sum is $\le C M_3^P A_l/A_t+(K_t(y,D)-1)/M_3$, which holds trivially otherwise. Since each side-$u$ cube ($u\le t$) in $K_t$ lies in the larger band and is counted $\le C(t/j)^3$ times, its aggregate contribution before we sum over $j$ is $\le$
+\[
+ (C/M_3)\sum_{j\le t\le4h}\sum_{u\le t}(u/t)^\zeta D_u(b;D).
+\]
+Once we sum against the weights of $X$, we obtain our claim since $\zeta/2<\zeta$ and $p_+<2$. That bounds the loss on $F-B$ with $C_v$ restored, which dominates the earlier loss by Griffiths' inequality. When we add the cost from deleting $C_v$ after the earlier deletions, we have $\mathbb E_* X(a;D)\le C_{M_3}(b-a)^{-2}+C\sqrt L+(C/M_3)\mathbb E_* X(b;D)$. Then we choose $C/M_3<1/8$ and iterate along $(1-2^{-k})/2$, where the remainder vanishes at fixed $l$, so that we obtain~\eqref{eq:posthit}.
+
+Moreover, for any $m\ge16l$ in the local range, the conditional probability that another component meets $T$ and reaches $\partial Q_m$ is $\le C(1+\sqrt L)(l/m)^c$: once we expose $C_v$, we apply~\eqref{eq:projc} at scale $l$ toward $\partial Q_m$ on the event $K_l\le (m/l)^{1/(2P)}$, where excursion costs $C A_m$ at band sites, and we control the exceptional event by~\eqref{eq:posthit}.
+
+\paragraph{Two targets}
+Let $T_i\subset Q_b(z_i)$ ($i=1,2$) have separation $R=|z_1-z_2|$ with $\min_i|v-z_i|\ge 2R$, and suppose~\eqref{eq:relativehit} holds around both centers with $s=b$. Here we prove that for $R\ge C_L b$,
+\begin{equation}\label{eq:both}
+ \mathbb P(C_v\text{ hits both targets})
+ \ge c_L\,A_R q(v,T_1)q(v,T_2)/G(v,z_1)^2 .
+\end{equation}
+First we choose $m$ to be a sufficiently large fixed multiple of $b$ depending on $L$ so that our other-component bound above is $< 1/2$, and we then choose $C_L$ sufficiently large and order each target. For $x\in T_1$ we let $E_x$ be the union of components meeting earlier sites of $T_1$ and set $D_x=F-E_x$, so that $\sum_{x\in T_1}\mathbb E[\mathbf1_{\{E_x\subseteq Q_m(z_1)\}}G_{D_x}(v,x)^2]\ge q(v,T_1)/2$, and likewise for $y\in T_2$. For those disjoint earlier unions, when we restore bonds Griffiths' inequality gives $Z_{F-E_x-E_y} Z_F\ge Z_{F-E_x}Z_{F-E_y}$, so that their joint weight is $\ge$ the product of their weights while internal component factors are unchanged. On $D=F-E_x-E_y$, we switch on the first visit and apply our two-component identity with repeated mark $y,y$, $a^2-b^2\ge a(a-b)$, and the single-site switch. Hence the probability that both marks join $v$ is $\ge G_D(v,x)G_D(v,y)G_D(x,y)$.
+
+Next we put $\alpha_x=G_{D_x}(x,z_1+4me_1)/A_{2m}$, define $\alpha_y$ in the same way, and write $g=G(v,z_1)\asymp G(v,z_2)$. When we apply~\eqref{eq:relative} with inner radius $2m$ and outer radius $\lfloor R/2\rfloor$, we obtain
+\[
+ G_D(v,x)\asymp G_{D_x}(v,x)\asymp\alpha_x g,\qquad
+ G_D(x,y)\asymp\alpha_x\alpha_y A_R .
+\]
+Here we get the first comparison since the opposite hole costs $\le C g A_R/A_m$ in the row from its opposite center to $v$ by cube deletion, and we get the second by applying~\eqref{eq:relative} at each end in turn, and likewise for $y$. The triple product above is therefore $\ge c A_R G_{D_x}(v,x)^2 G_{D_y}(v,y)^2/g^2$, and when we sum over the disjoint first hits we get~\eqref{eq:both}.
+
+\paragraph{Closing the estimate within the bulk}
+Here we set $b_*=\lfloor N/40\rfloor$ and let $F_n$ be the supremum of $q(v,T)/(G(v,z)^2\operatorname{cap}(T))$ over nonempty targets $T$ of $\le n$ sites satisfying
+\[
+ T\subseteq Q_s(z),\qquad |z|+2s\le 2b_*,
+ \qquad 16s\le|v-z|\le b_*,
+\]
+where $|z|$ is measured from the fixed bulk origin and $F_n$ is finite by the single-site switch. All auxiliary sites stay in $Q_{\lfloor N/3\rfloor}$ within our pair range, and every observation distance is within the pair estimates, and our sole use of the other-component bound takes $m\ll R$ in~\eqref{eq:both}. Then we temporarily recenter at $z$ and set $g_v=G(v,z)$, take an enclosing grid cube $B_0$ of side $\le 6s$, and run dyadic subdivisions down to singletons. At each nonempty side-$b$ cube $B$, we set $T_B=B\cap T$ and $u_B=q(v,T_B)/g_v^2$. From~\eqref{eq:projc} on $F$ with target $\{v\}$, where we take the original cube if $b\ge s$ and a cube centered in $T_B$ otherwise, we have $u_B\le C/A_b$. That also proves the whole-cube bound of Theorem~\ref{thm:current}(2).
+
+Next we stop the subdivision at singletons or whenever $u_B\le \alpha F_n\operatorname{cap}(T_B)$. Then we route mass $u_{B_0}$ down the tree in proportion to the children's $u_D$, we distribute stopped mass via an energy minimizer, and we let $\sigma$ be the resulting measure with ratios $\theta_B=\sigma(B)/u_B$ through stopping. At every active parent, all child ratios are equal and lie in $[\theta_B/8,\theta_B]$. When we set $e_B=\sum_D u_D-u_B$ and telescope, we get
+\[
+ \sum_{B\ {\rm active}}\theta_B^2 e_B
+ \le 8\sum_{B\ {\rm active}}\sum_D\sigma(D)(\theta_B-\theta_D)
+ \le 8 u_{B_0}.
+\]
+By our pair bounds we have
+\[
+ G(\sigma,\sigma)\asymp \mathcal E=\sum_B A_b\sigma(B)^2
+\]
+including descendants below stopping: each pair's common-cube weights sum to $\le C$ times its pair, while in the opposite direction we cover pairs at distance $\le b$ by equal or neighboring cubes and use $2ab\le a^2+b^2$. From the stopping test, the minimizing distributions, and the single-site bound, we see that the energy on and below stopped cubes is $\le C(1+\alpha F_n)u_{B_0}$.
+
+Now we fix integers $d>k$ and expand each active cube's energy over ordered pairs of depth-$d$ descendants, where we stop earlier if a cube is already stopped. Since $A_b\sigma(B)\le C$ and each stopped piece enters at most $d$ ancestors, all terms with a stopped piece sum to $\le C d u_{B_0}$. Next we pick a target site in each active piece. By the neighboring-cube bound at depth $k$, pairs at distance $< 2^{-k} b$ contribute $\le C2^{-kp_-}\mathcal E$, so that we take $k$ large to absorb them.
+
+For any remaining active descendant $D$ of side $b'=2^{-d} b$ with chosen site $z_D$, our sole recursive query is at a site $x$ with $32b'\le |x-z_D|\le224b'$. When $d$ is large, we have $224b'\le1344\cdot2^{-d}s<s$ and $|z_D|+2b'\le |z|+s+2b'\le2b_*$ in the original coordinates, so that the same restricted supremum $F_n$ applies. Because $D$ is active, we have
+\[
+ q(x,T_D)\le C A_{32b'}^2 F_n\operatorname{cap}(T_D)
+             \le (C/\alpha) A_{32b'}^2 u_D ,
+\]
+which is~\eqref{eq:relativehit} with $L=C/\alpha$ since $G(v,z_D)\asymp g_v$. Then we pick $d$ sufficiently large after $k$ and $\alpha$ so that $R\ge2^{-k}b$ meets the separation of~\eqref{eq:both} while $R\le 2s$ and $|v-z_D|\ge15s$. Each remaining pair contributes $\le C_\alpha\theta_B^2/g_v^2$ times the double-hit probability, which is $\le g_v^2$ times the sum of deficits $e_J$ in the first $d$ levels since the count of hit pieces minus the indicator that we hit their union dominates any fixed double hit. Because each $J$ is used by at most $d$ ancestors, $\theta_B\le8^d\theta_J$, and each ancestor has $\le 8^{2d}$ ordered pairs, our telescoping estimate bounds those terms by $C_{\alpha,d}u_{B_0}$, so that we have
+\[
+ u_{B_0}^2/\operatorname{cap}(T)
+ \le G(\sigma,\sigma)\le (C_{\alpha,d}+C\alpha F_n)u_{B_0}
+\]
+with $C$ absolute. Once we choose $\alpha$ small before $d$ and take the restricted supremum, we prove item~(2) of Theorem~\ref{thm:current}.
+
+Finally, by the energy minimum we have $u\ge1$ on $T$ and $u=1$ on $\operatorname{supp}(\mu_T)$, and Cauchy--Schwarz gives the high-potential count. When $u(v)<c$, for any $x\in Q_{2b}(v)$ our local pair ratios bound the contribution to $u(x)$ from outside $Q_{4b}(v)$ by $C u(v)<1/2$. Then we test the restricted potential against a minimizing probability and apply Cauchy--Schwarz so that $\operatorname{cap}(T\cap Q_{2b}(v))\le4\mu_T(Q_{4b}(v))$, and we cover the shell of distances $b$ to $2b$ by boundedly many cubes of radius $\lfloor b/32\rfloor$ centered on it. For $b\ge32$, those cubes satisfy our restricted supremum bounds even at the edge of the theorem's smaller bulk, so that the hit probability is $\le C A_b^2\mu_T(Q_{4b}(v))$, while for smaller $b$ we use single-site switching and the central site is absent. When we sum first over $v$ and then over dyadic $b\le l$ with $\sum b^3 A_b^2\le C B_l$, we get item~(3) and finish the proof of Theorem~\ref{thm:current}.\hfill$\square$
+
+
+\section{Proofs of Theorem~\ref{prop:p1-transfer} and Proposition~\ref{prop:p1-lift}}\label{app:hloc}
+
+
+\emph{Constants.} In Appendix~\ref{app:hloc}, we fix finitely many absolute parameters first: the integer $H$ of~\cite[Thm.~15.2, Lemma~14.6]{Huang}, the separation constant $C_0$ of~\cite[Thm.~14.5]{Huang}, the constants $K,\epsilon_0$ of~\cite[Thm.~14.2]{Huang} for $N'=18$ and $\theta=1/100$, the constant $D$ of~\cite[Lemma~14.3]{Huang}, and the energy constant $M_0$, together with the accuracies and probability exponents they serve. In item~(iv) we set $C_0'=6C_0$ so that the radius-$\lfloor L/3\rfloor$ shells meet the separation of item~(iii). Next we let $C_\star$ be the largest multiple of a working radius at which we place any deterministic site, test, layer, cover, or auxiliary set below, including our internal recursions of capacity inside field detection and field detection inside items~(i), (ii), and~(v), and we set $c_\star=1/(2000C_\star)$. Whenever the input radii of items~(i)--(v) are $\le c_\star N$ and we center the configuration at $0$, every deterministic set, mark, and auxiliary radius below lies in the bulk cube $Q_{\lfloor N/1000\rfloor}$ of Theorem~\ref{thm:current}. Here items~(i)--(v) carry the $c_\star N$ cutoff, while the two intermediate claims below assume the bulk condition directly and random components need no containment.
+
+Now we fix $t$, $\delta$, $N$, and an admissible cube $\mathbb F$. By translation invariance of $F_\beta$, $\mu^f_\beta$, and the plus-box laws, we center each configuration at $0$. Then we write $G=G_{\mathbb F}$, we let $q(x,T)$ be the probability that the component of $x$ in two independent vacuum currents on $\mathbb F$ hits $T$, and we compute all capacities with $G$ as in Appendix~\ref{app:current}. The lower bounds in~(i) and~(ii) follow by Griffiths comparison from~\cite[Thm.~14.4, Lemma~14.6]{Huang}. For the upper bounds we use only four inputs:
+\begin{enumerate}
+\item[(I1)] finite-graph identities and inequalities for nonnegative couplings, including ghosts and fields: the switching lemma and~\cite[(2.4)--(2.9), (2.13)]{Huang}, Griffiths, FKG, and GHS, \cite[Thm.~1.1, Cor.~1.3]{DSS}, positive prediction and the separator inequality~\cite[(4.13), (4.15)]{Huang}, \cite[Lemma~14.1, (14.2), (14.12)--(14.13), Lemma~15.1]{Huang}, the single-site conditional law, and the local folding bound~\cite[(10.1)]{Huang}, whose proof needs only that $Q_{200l}(z)$ be intact with equal couplings and permits arbitrary external sites, bonds, fields, and ghosts;
+\item[(I2)] the pair bounds~\eqref{eq:p1-Fpairs} and critical sizes~\eqref{eq:crit-powers}, replacing~\cite[(1.3), (3.1), (4.20), (4.25), (7.6), (7.12), (11.1)]{Huang};
+\item[(I3)] the local excursion bound~\eqref{eq:p1-excursion};
+\item[(I4)] Theorem~\ref{thm:current}: the annulus estimate in place of~\cite[Thm.~12.3]{Huang}, the hit bounds in place of~\cite[Thm.~13.1, (13.2)]{Huang}, and the volume sums in place of~\cite[Cor.~13.3]{Huang}.
+\end{enumerate}
+By our choice of $c_\star$, every deterministic set below lies in $Q_{\lfloor N/1000\rfloor}$, while random components need no containment.
+
+\paragraph{Capacity of a single source current} Here we fix $N'>0$, $0<\theta<1$, and $M_0$, we let $K=K(N',\theta,M_0)>32$ and $\epsilon_0$ be the constants of the claim below depending only on $N',\theta,M_0$, and we put $\Lambda=\max(M_0,2K+40)$, a containment factor not fed back into $M_0$ or $K$. Then we take $1\le s\le R/2$ with $Q_{\Lambda R}\subset Q_{\lfloor N/1000\rfloor}$. Since every retained radius has $r\le R/4096$, for each $r\in\mathcal R$ below the bulk cube contains $Q_{Kr}$, $E_r$, the cubes $Q_l(v)$ ($v\in E_r$, $l=\lceil(K+20)r\rceil$) used with Theorem~\ref{thm:current}(3), and all test supports, with $(K-6)r\le N/2$. Let $\lambda,\mu$ be probabilities on $Q_s$ and $Q_{M_0R}\setminus Q_R$ with $G(\lambda,\lambda)\le M_0A_s$ and $G(\mu,\mu)\le M_0A_R$. Next we sample $x,y$ with law proportional to $\lambda_x\mu_yG(x,y)$ and an ordinary current on $\mathbb F$ with sources $x,y$, and we let $T$ be its component of $x$. When we let $\mathcal R$ be the powers of $2^{18}$ in $[64s,R/4096]$ and $n=|\mathcal R|$, we claim that for $N'>0$ and $0<\theta<1$ there are $K>32$ and $\epsilon_0>0$ depending only on $N',\theta,M_0$ such that except with probability at most $C_{N',\theta,M_0}(s/R)^{N'}$,
+\begin{equation}\label{eq:p1-cap}
+\operatorname{cap}(T\cap\{r/K\le|z|\le Kr\})\ge\epsilon_0/A_r\qquad\text{for at least }(1-\theta)n\text{ radii }r\in\mathcal R .
+\end{equation}
+
+Here we prove~\eqref{eq:p1-cap} by adapting~\cite[Thm.~14.2]{Huang} in $\mathbb F$ with five replacements. (a) Once we add an independent vacuum on $\mathbb F$, the component $\mathcal C$ of $x$ has law proportional to $W^{\lambda,\mu}_{\mathbb F}$ of Appendix~\ref{app:current}, so that Theorem~\ref{thm:current}(1) supplies both bounds of~\cite[Thm.~12.3]{Huang}. (b) Given $T$ and its marks, we have $\Pr(z\in\mathcal C\mid T)\le q(z,T)$ since on $\mathbb F\setminus T$ the first current is a vacuum and restoring $T$ can only decrease each complementary partition ratio by Griffiths' inequality. That is a finite-graph step with no exhaustion. (c) For $z\in E_r=\{2r\le|z|\le6r\}$, the piece of $T$ outside $Q_{Kr}$ contributes $\le CA_{(K-6)r}\le CK^{-p_-}A_r$ to $q(z,T)$ by~\eqref{eq:p1-excursion} with coincident marks at distance $(K-6)r\le N/2$, whereas the piece inside $Q_{\lfloor r/K\rfloor}$ contributes $\le CG(z,0)^2/A_{r/K}\le CK^{-p_-}A_r$ by the whole-cube bound of Theorem~\ref{thm:current}(2) and~\eqref{eq:p1-Fpairs}.
+
+(d) First we drop the boundedly many radii $r<K$, where $K$ is fixed and $n$ is large as in~\cite{Huang}. Conditional on a realization $T$ that \emph{fails} the capacity test at $r$, we let $u$ be the equilibrium potential of $T_r=T\cap\{r/K\le|z|\le Kr\}$. From (b), (c), and the first bound of Theorem~\ref{thm:current}(3) with $D=E_r$, $l=\lceil(K+20)r\rceil$, and $B_l\le C_KA_rU_r$, the conditional expected number of sites $z\in\mathcal C\cap E_r$ with $u(z)<c$ is $\le (CK^{-p_-}+C_K\epsilon_0)U_r$. When both tests of Theorem~\ref{thm:current}(1) hold at $r$, we apply the second bound of Theorem~\ref{thm:current}(3) with $D=\mathcal C\cap E_r$ and $G(\mathbf 1_D,\mathbf 1_D)\le CU_rB_r$. Thus the number of sites with $u(z)\ge c$ is $\le C\sqrt{U_rB_r\epsilon_0/A_r}=C\sqrt{\epsilon_0}\,U_r$. (e) Next we take the pair floor $cA_r$ on $E_r$ from~(I2) and replace Huang's $\chi_r$ by $U_r$ throughout, so that the counting and conditional Markov steps carry over unchanged.
+
+\paragraph{Field detection across scales} Let $\mu$ be uniform on $Q_s$ or $\partial Q_s$ with $L\ge s\ge1$, and let $\rho$ be a probability in $Q_{DL}$ at distance $\ge L/D$ from $\operatorname{supp}\mu$ with $G(\rho,\rho)\le DA_L$, where $D\ge2$ is fixed and all deterministic sets below, including $Q_{DL}$, are in the bulk. For $t'\ge0$, we set $h(t')=t'\mu/\sqrt{A_s}$ on $\mathbb F$ and $a(t')=\sqrt{A_s}\,m^{\mathbb F}_{h(t')}(\rho)/A_L$. Then we sample $x,y$ with mass proportional to $\mu(x)\rho(y)G(x,y)$ and let $T$ be the component of $x$ in one current on $\mathbb F$ with sources $x,y$. Now we claim that $a(t')\le C_Dt'$, that for $(L/s)^{1/4}\le t'\le s^6$ we have $I_{h(t')}(T)\ge c_D\log t'-C_D$ except with probability at most $C_Dt'^{-3}$ and likewise for any larger nonnegative field, and that $0\le t'a'(t')\le C_Dt'^{-\omega}(1+a(t'))$ in that range for some $\omega>0$ depending only on $D$.
+
+Here we adapt~\cite[Lemma~14.3]{Huang} in $\mathbb F$ as follows. When we integrate the zero-field covariance by GHS with $G(\mu,\rho)\le C_DA_L$ from~(I2), we get $a(t')\le C_Dt'$, and the upper bounds of~(I2) control the energies of normalized restrictions of $\mu$ and the cross energies of $\pi_r$. For~\cite[(14.8)]{Huang}, we use Wick domination from~(I1) and the pair floor of~(I2) at bulk distances $\le N-1$. In place of~\cite[Thm.~14.2]{Huang}, we apply~\eqref{eq:p1-cap} on each piece with small radius $l$ and large radius $\lfloor L/(2D)\rfloor$, translated to the piece center $w$ in the coordinates of the fixed cube $\mathbb F$, where we take $N'=18$, $\theta=1/100$, and $M_0=M_0(D)$ large enough to absorb the translated support and energy constants. Since those parameters fix $K$ and $\Lambda$, our bulk condition ensures that $Q_{\Lambda\lfloor L/(2D)\rfloor}(w)\subset Q_{\lfloor N/1000\rfloor}$ for every piece center $w$, which $c_\star$ guarantees in items~(i), (ii), and~(v). For the derivative estimate we use the finite identities~\cite[(14.1)--(14.2)]{Huang}, and we drop the closing exhaustion-and-tightness sentence of~\cite{Huang} since every object here is defined in $\mathbb F$.
+
+\paragraph{Plus-box central mean: item (i)} Here we apply field detection with $L=s$, $\mu$ uniform on $\partial Q_s$, and $\rho$ uniform on $Q_{\lfloor s/4\rfloor}$, as in~\cite[proof of Thm.~14.4]{Huang}. When we integrate the derivative bound for $\log(1+a)$ against $dt'/t'$ from $1$ to $s^6$, we get $a(s^6)\le C$. By the single-site conditional law~\cite[(14.10)]{Huang}, replacing the field by plus pins on $\partial Q_s$ shifts $m(\rho)$ by $\le Cs^2e^{-cs^4}$. Once $\partial Q_s$ is pinned plus, the law inside $Q_s$ is the plus-box law at coupling $\beta$ for every $\mathbb F$. Thus the plus-box mean averaged over $Q_{\lfloor s/4\rfloor}$ is $\le C\sqrt{A_s}$. For the central value, we apply~\cite[(10.1)]{Huang} in the plus box at $0$ with $l=\lfloor s/1000\rfloor$ and the boundary pins as the remote mark: $Q_{200l}$ is intact at coupling $\beta$, and the annulus $22l\le|u|\le138l$ lies in $Q_{\lfloor s/4\rfloor}$ with volume $\asymp s^3$. Hence we see that $p^\beta_s\le C\sqrt{A_s}$, while bounded $s$ are trivial. Griffiths' inequality and~\cite[Thm.~14.4]{Huang} give the lower bound $p^\beta_s\ge p^{\beta_c}_s\ge c\sqrt{A_s}$.
+
+\paragraph{Distant pin bound: item (ii)} The lower bound follows from $m^\beta_s(x)\ge m^{\beta_c}_s(x)$ (Griffiths) and~\cite[Lemma~14.6]{Huang}. Since a plus pin is an infinite positive field, the finite-cube values $m^{\mathbb F}_s(x)$ increase to $m^\beta_s(x)$ as $M\to\infty$ by Griffiths, so we bound $m^{\mathbb F}_s(x)$ uniformly over admissible $\mathbb F$. First we fix $H$ large and take $s\ge s_0(H)$. (a) As in~\cite[(14.15)]{Huang}, we apply field detection with distance parameter $Hs$, $\mu$ uniform on $\partial Q_s$, and any probability $\rho$ in $\{Hs/2\le|y|\le5Hs\}$ having $G(\rho,\rho)\le DA_{Hs}$ for a fixed large $D$. Then we start at $t'=H^{1/4}$, where $a\le C_DH^{1/4}$, integrate to $s^6$, and pass to pins as in item~(i). Around any $x$ with $Hs\le|x|\le4Hs$, we apply~\cite[(10.1)]{Huang} with $l=\lfloor Hs/1000\rfloor$: here $Q_{200l}(x)$ is intact and avoids $Q_s$, and the uniform annulus measure satisfies the energy bound for an absolute $D$. When we combine with $A_{Hs}/A_s\le CH^{-p_-}$, we get
+\[
+\max_{Hs\le|y|\le4Hs}m^{\mathbb F}_s(y)\le C_1H^{1/4-p_-/2}\sqrt{A_{Hs}},
+\]
+where $C_1$ is independent of $H$.
+
+(b) When $8Hs\le L$, we attach an infinite-strength ghost $a$ to $Q_s$ in $\mathbb F$ and apply~\cite[(4.15)]{Huang} on $P=\partial Q_{2Hs}$, whose mutual pairs are $\ge cA_{Hs}$ by Griffiths and~(I2). On $P$ we have $J(a,y)=m^{\mathbb F}_s(y)$. When we condition on the ghost sign and use GHS for the covariance, by~(I2) with $|x-y|\ge L/2$ and $L\le N$ we have
+\[
+ J(x,y)\le G(x,y)+m^{\mathbb F}_s(x)m^{\mathbb F}_s(y)\le CA_L+m^{\mathbb F}_s(x)m^{\mathbb F}_s(y)\qquad(y\in P).
+\]
+Once we take $H$ large enough that $2(C_1H^{1/4-p_-/2})^2/c\le1/2$, we absorb the $m^{\mathbb F}_s(x)$ term and get $m^{\mathbb F}_s(x)\le C_HA_L/\sqrt{A_{Hs}}\le C_HA_L/\sqrt{A_s}$. (c) When $2s\le L<8Hs$, we set $\ell=\max(1,\lfloor L/4\rfloor)$ and pin $\partial Q_\ell(x)$ plus: its interior $Q_{\ell-1}(x)$ misses $Q_s$ and the plus pins agree wherever $\partial Q_\ell(x)$ meets $Q_s$, so $m^{\mathbb F}_s(x)$ is $\le$ the central mean of $Q_\ell(x)$, which is $\le C\sqrt{A_\ell}\le C_HA_L/\sqrt{A_s}$ by item~(i). (d) When $s<s_0(H)$, we bound the pin effect by the sum of single-site effects via covariance decrease in fields~\cite[\S9.2]{Huang} and $G(x,y)\le CA_L$ for $y\in Q_s$, with a constant depending only on $s_0(H)$.
+
+\paragraph{Gap dependence and conditional odds: items (iii) and (iv)} Here we follow~\cite[proof of Thm.~14.5]{Huang} in $\mathbb F$ with infinite-strength ghosts $a,b$ on $Q_s$ and $\partial Q_R$, where $L=\lfloor\sqrt{sR}\rfloor$ and $P=\partial Q_L$, and where both~\cite[Thm.~1.1]{DSS} and~\cite[(4.15)]{Huang} are finite-graph bounds. On $P$, the single-pin means are $\le CA_L/\sqrt{A_s}$ by item~(ii) and $\le C\sqrt{A_R}$ by item~(i), since pinning $\partial Q_R$ plus gives the plus box $Q_R$ whose mean at $y\in P$ is $\le$ the central mean of $Q_{R-L}(y)\subset Q_R$, while the pair floor on $P$ is $cA_L$ by Griffiths and~(I2). As in~\cite{Huang}, we obtain $\rho_{\mathbb F}\le C\sqrt{A_R/A_s}$ for $R\ge C_0s$, and $\rho_{\mathbb F}$ increases to $\rho_\beta$ in $M$ by Griffiths. By~\cite[(14.13), (14.17)]{Huang}, the joint spin density of $Q_s$ and $\partial Q_R$ is within $1\pm C\sqrt{A_R/A_s}$ of the product of its marginals, and the Markov property of $\mu^f_\beta$ replaces $\partial Q_R$ by $\mathbb Z^3\setminus Q_{R-1}$ so that we get~(iii).
+
+For~(iv), by~\cite[(14.13)]{Huang} we bound the log density and log cross ratios with fields and pins by twice the log of the zero-field odds ratio $\bigl((1+\rho_J)/(1-\rho_J)\bigr)^2$ of $B,D$ on the same graph, and $\rho_J$ is nondecreasing in the graph and couplings by Griffiths. Hence we bound the zero-field ghost pair of $B,D$ in $\mu^f_\beta$, which~\cite[(14.17)]{Huang} controls through the zero-field density of $(\sigma_B,\sigma_D)$ under $\mu^f_\beta$. For the first line, we translate to $x$ and note that $x+O_L\subset x+O_{\min(L,c_\star N)}$ so that we get that density as a conditional expectation of the density in~(iii) with $s=u$ and $R=\min(L,c_\star N)\ge C_0'u$. For the second line, we condition the two centered normalized indicators on the radius-$\lfloor L/3\rfloor$ shells around their centers: by the Markov property their conditional means pair exactly, and by~(iii) with $s=u$ or $v$ and $R=\lfloor L/3\rfloor\ge C_0\max(u,v)$ their supremum norms are $\le C\sqrt{A_L/A_u}$ and $\le C\sqrt{A_L/A_v}$. Then we get the bounded-ratio claim by covering $B$ with boundedly many patches of small relative diameter and adding log costs as in~\cite[\S14.4.1]{Huang}, and we pass to infinite sets by martingale convergence as in~\cite[proof of Cor.~14.7]{Huang}.
+
+\paragraph{Uniform saturation: item (v)} Here we follow~\cite[proof of Thm.~15.2]{Huang}. For large $H$, item~(iii) gives the $1\pm\delta'$ bound on the expectation defining $D_\epsilon$ in $\mathbb F$ as well, so by~\cite[(15.1)]{Huang} the two-ghost pair is $\le \delta'$. To check~\cite[(15.5)]{Huang}, namely $t'u\,K_{t'f+\epsilon ug}(f,g)\le Cw^{-b}$ with $w=\max(t',u)\ge1$, we work in $\mathbb F$. When $1\le w\le a^6$, we apply field detection to the field of strength $w$ with both scale parameters equal to its radius $a\in\{s,R\}$ and the uniform measure on the other set as test. Here the distance is $\ge$ a fixed fraction of $a$ and the energy is $\le C_HA_a$ by~(I2). Thus the exceptional mass is $\le Cw^{-3}$ while~\cite[Lemma~14.1, Lemma~15.1, (15.3)]{Huang} are finite. When $w>a^6$, we use the local spin rule. For both signs, \cite[Cor.~1.3]{DSS} with $G(f,g)\le C_H$ from~(I2) gives $t'u\,|K_{t'f+\epsilon ug}(f,g)|\le Ct'u$. When we integrate in $\log t'$ and $\log u$, we get the displayed bound uniformly in $\mathbb F$. Each $D_\epsilon(t',u)$ with $t',u<\infty$ is the log ratio of exponential moments of finite spin sums that converge as $M\to\infty$, while its values at $\infty$ are limits of these finite-argument values and also finite-support spin probabilities. Thus the bound holds in $\mu^f_\beta$. Finally, FKG monotonicity of the conditional ratio, the density bound of~(iii), and spin-flip symmetry give~\cite[(15.4)]{Huang} from this bound, while the Markov property gives its conditional forms.
+\hfill$\square$
+
+
+
+\begin{proof}[Proof of Proposition~\ref{prop:p1-lift}]
+Here we check every lattice input of~\cite[\S\S2--3]{Goel} explicitly. Even observables alone appear below, and their expectations are the same under $\mu^f_J$ and its two pure phases.
+
+\emph{\cite[Lemma~2.1]{Goel}} (moments in the window). Here we compare even moments of $J$ against critical moments via~\cite[(44.1)]{Huang}, which holds for any ordered pair $J\ge J'\ge0$ with Wick sums at the larger family. Once we take $J'=F$, by~\eqref{eq:p1-star} the Wick sums at $J$ are $\le (1+C\delta)^k$ times the critical ones, and the rest of the proof is unchanged.
+
+\emph{\cite[Lemma~2.2]{Goel}} (uniform saturation). Here alone the coupling comparison reverses relative to $J\le F$, where~\cite{Goel} used $D_{*,J}(\infty,\infty)\le D_{*,c}(\infty,\infty)$. For heated $J\le\beta$, we instead use that $D_*$ is nondecreasing in the couplings and in each argument~\cite[(15.1)]{Huang}, so that we have~\eqref{eq:p1-sat}. Since $D_*=D_+-D_-$ and $D_\pm$ are the functions $D_{\pm 1}$ of~\cite[\S15.1.2]{Huang} with $A=Q_d(z)$ and $R=Hd$, we bound the first bracket of~\eqref{eq:p1-sat} by $Cs^{-\omega}$ via Theorem~\ref{prop:p1-transfer}(v) applied in each argument, with the lower density bound for logarithms from Theorem~\ref{prop:p1-transfer}(iii) on $F_\beta$. The second bracket combines $L_\beta(g)-L_J(g)$ for $g\in\{s(u\pm v)\}$. By~\cite[(44.1)]{Huang} for $\beta\ge J$, each satisfies
+\begin{gather*}
+ |L_\beta(g)-L_J(g)|\le\tfrac12We^{2V}, \qquad V=G_\beta(|g|,|g|)\le C_Hs^2, \\
+ W=(G_\beta-G_J)(|g|,|g|)\le (G_\beta-G_c)(|g|,|g|)\le C\delta V
+\end{gather*}
+by~\eqref{eq:p1-star}, since all pairs in $g$ are at distance $\le 2Hd\le c_\star N$. Thus we prove~\cite[(2.1)]{Goel}, while the pin-versus-tilt bracketing, nearest-neighbor extension, and exterior reweighting in~\cite[Lemma~2.2]{Goel} are finite-graph steps.
+
+\emph{\cite[Lemma~2.3]{Goel}.} Exterior fields may take either sign. When we condition on $\partial(HB)$, the absolute mean of $Z_B$ is $\le$ its mean under the plus assignment there. By Griffiths in the couplings that mean is $\le$ the $F_\beta$ value, and it is $\le C$ by Theorem~\ref{prop:p1-transfer}(i) on $Q_{(H-1)d}(x)\subset HB$ around each $x\in B$. For the Laplace bound, we invoke~\cite[Cor.~1.3]{DSS} with the zero-field variance of $Z_B$, which is $\le$ its $F_\beta$ value and is bounded by~\eqref{eq:p1-star} and~\eqref{eq:crit-powers}. The rest is unchanged.
+
+\emph{\cite[Lemma~2.4]{Goel}.} Here we use the direct inhomogeneous-coupling proof of~\cite[Lemma~2.4]{Goel}, which derives the needed counterparts of~\cite[(15.7)--(15.12), (15.17), Lemma~15.4]{Huang} directly without citing~\cite[\S15.2]{Huang}. Its four lattice inputs all hold here:~\cite[(2.2)]{Goel} is our lifted~\cite[Lemma~2.3]{Goel}. Next we bound the fixed-pin range of $Z_{Q_L}$ over patch assignments by removing common fields and pins via~\cite[Thm.~1.1]{DSS}, raising couplings to $\beta$ and enlarging the pin set by Griffiths, and applying Theorem~\ref{prop:p1-transfer}(ii) at distances $\asymp HL\le c_\star N$. Then we get the posterior bracket from~\cite[Cor.~1.3]{DSS} and row sums of $G_J\le G_\beta$, and the pure-noise prediction of $Z_P$ has error $CU_m/U_L$. Hence~\cite[(2.3)--(2.4)]{Goel} hold with the same choices.
+
+\emph{\cite[Lemma~2.5]{Goel}.} Here we use its direct separated-color proof for the $j$-th moment. First we bound the joint density cost of each color by successive applications of Theorem~\ref{prop:p1-transfer}(iv), we obtain the sub-Gaussian bound in the product law from Wick domination and row sums of $G_J\le G_\beta$, we derive the $L^q$ bound from the Wick product bound and take moment convergence for the Hermite-tail and projection steps from our lifted~\cite[Lemma~2.1]{Goel}, and we bound the collar prediction of $f$ by Theorem~\ref{prop:p1-transfer}(iv).
+
+\emph{\cite[Lemma~2.6]{Goel}.} Here we take the conditional-to-marginal ratios of~\cite[Cor.~14.7]{Huang} from Theorem~\ref{prop:p1-transfer}(iv), and we combine them with the FKG lattice condition,~\cite[(2.4)]{Goel} for both monotone comparisons, and the compactness of~\cite[Lemma~2.5]{Goel}. Since the Markov property makes replacing an unbounded end by a finite separating layer exact, the proof carries over to $J_e\in[\beta_c,\beta]$.
+
+\emph{\cite[\S3]{Goel}.} For~\cite[Lemma~3.2 and Cor.~3.3]{Goel}, we combine~\cite[Lemmas~2.1 and~2.6]{Goel} with the continuum statements~\cite[Thm.~35.4, Lemma~35.3, Thm.~15.6, Thm.~36.1, (35.1)--(35.2)]{Huang} on the critical limit, while~\cite[Lemma~3.4]{Goel} is stated for strengths in a compact subinterval of $(0,\infty)$ and needs no change. For~\cite[Prop.~3.5]{Goel}, we combine~\cite[Lemmas~3.2 and~3.4]{Goel} with the even-list estimate~\cite[Lemma~2.3, (2.15)]{Huang}, a finite random-current inequality whose terms are spin covariances and Wick sums, so it holds in free cubes and passes to $\mu^f_J$. Then we bound its outer smear coefficients through the variance of absolute smears, which is $\le$ the $F_\beta$ variance and hence bounded by~\eqref{eq:p1-star}, so that $c_\epsilon r^{-E-\epsilon}\le CA_s^{-1}\max_{a,b\in\mathcal A_s(0)}\mathrm{Cov}_J(B_e,\sigma_a\sigma_b)$ with $e=\{0,e_1\}$ and $A_s\asymp A_r$, which is~\eqref{eq:p1-spin35}.
+
+In the last step of~\cite[Prop.~3.5]{Goel}, we write that covariance as a sum of two current masses by~\cite[(1.8)]{Goel}, valid for all nonnegative couplings, and we apply it only on finite graphs where switching turns each mass into the spin polynomial~\eqref{eq:four-marks}. At fixed marks, every term of~\eqref{eq:four-marks} converges in free exhaustion, so when we define $M_J$ as that limit we get $\mathrm{Cov}_J(B_e,\sigma_a\sigma_b)=M_J(0,a;e_1,b)+M_J(0,b;e_1,a)$ in $\mu^f_J$, and one orientation carries half of~\eqref{eq:p1-spin35}. Thus we use neither an infinite-volume component event nor tightness, which fails for $\beta>\beta_c$; Corollary~\ref{cor:p1-arm} records the same bound on large finite graphs, and we take $E$ and $E>p$ directly from the critical limit~\cite[Prop.~3.1]{Goel}.
+\end{proof}
+
+\section{Proof of Lemmas~\ref{lem:depletedpin}--\ref{lem:ghostmarks} and Proposition~\ref{prop:remote}}\label{app:joining}
+
+
+Below we verify~\cite[\S\S5--8]{Goel} and specify the replacements for~\cite[(F2)]{Goel} and $g$.
+
+\paragraph{Order of choices and bulk estimates} Across the next two paragraphs we prove Lemma~\ref{lem:depletedpin}. For a band radius $l$, we set $E_l=\{z:2l\le |z|\le6l\}$ with uniform measure $V_l$, we let $V_l^z$ be uniform on $z+E_l$, and for a cube $B$ we let $V_B$ be its uniform measure. Translated bands in the cut are centered in $Q_{4N_{\mathrm{out}}}$, while those in the joining argument are centered at $0$, and all local comparisons use fixed multiples of $r$. At each fixed $t$ and $\beta$, by finite-set convergence (with no uniform rate in $t$ required), we choose the side of the wired graph $F$ sufficiently large that the boundary is outside $Q_{100N_{\mathrm{out}}}$ and
+\[
+ |G_F(u,v)-G(u,v)|\le r^{-100}\qquad(u,v\in Q_{6N_{\mathrm{out}}}).
+\]
+
+When the sign of $g$ is free, ordinary spins converge locally to $\tfrac12(\mu_\beta^++\mu_\beta^-)=\mu_\beta^f$, and conditioning on any fixed ordinary pins gives that same mixture conditioned on the pins since every finite assignment has positive probability. Only when we fix $\sigma_g=+1$ do we select the plus state. Viewed from inside a region, pinning the exterior is the same as pinning its separating shell, so the local one-pin and odds bounds of Theorem~\ref{prop:p1-transfer} hold in $F$ with a fixed constant enlargement across all finitely many local sets at each $t$. For odds between a bounded set and any event beyond a separating shell, the likelihood ratio against that event is a conditional average of the ratio against the shell, which also allows $g$ in the exterior. On any subgraph $J\subseteq F$, we invoke Griffiths' inequality for one-pin bounds and the finite-graph two-ghost comparison~\cite[(14.12)--(14.13)]{Huang} for log cross ratios. In particular, when we compare with constant pins on a closer surrounding shell, the absolute mean at a bulk site at distance $l$ from a pin set is $\le C\sqrt{A_l}$, and a radius-$u$ patch at distance $\asymp l\ge 2u$ costs $\le C A_l/\sqrt{A_u}$.
+
+Here we take $F$ (including $g$) as our reference graph for deletions. For ordinary bulk sites $v,w\in Q_{6N_{\mathrm{out}}}$ with $1\le |v-w|\le C_*r$, we combine~\eqref{eq:p1-star}, Remark~\ref{rem:p1-window}, and our $r^{-100}$ bulk accuracy to obtain~\eqref{eq:bulk}, where $C_*$ is any fixed constant and the diagonal on $F$ is $1$. By~\eqref{eq:bulk} and the power bounds of~\cite[(1.3)]{Goel}, the local row and squared-row sums through radius $l\le C_* r$ are $O(l^3 A_l)$ and $O(l^3 A_l^2)$. Throughout~\cite[\S\S7--8]{Goel}, we replace~\cite[(F2)]{Goel} ($G_J\le G\le G_c$, pair floor $G(x,z)\ge c_*A_u$ for $|x-z|\le 2u$, and row sum $\sum_{|w|\le 2u}G_c(0,w)\le Cu^3A_u$) with~\eqref{eq:bulk} and those local row and squared-row bounds on ordinary bulk sites. We check below that~\cite[(F2)]{Goel} never involves $g$.
+
+\paragraph{Prediction on bands and proof of Lemma~\ref{lem:ghostmarks}\textup{(i)--(iii)} and Lemma~\ref{lem:depletedpin}}
+First we recall $K_l(J)$ and its tube variant from~\eqref{eq:loss-def}. For the erasure estimate of~\cite[Lemma~5.1]{Goel}, it suffices to bound the diagonal of the hit kernel: two vacua at an ordinary site $i$ reach a target $P$ at distance $\ge l$ with probability $\le m_J(i\mid P+)^2\le C A_l$. Indeed, when we attach an auxiliary spin with equal couplings to $P$ and send those couplings to infinity, Griffiths' inequality on the complementary partition ratio lowers the weight of each missed component, and in the limit all surviving sites of $P$ merge with the auxiliary spin so that switching gives the squared pair. The same argument at any mark gives the diagonal bound by the squared pin effect, including for $i=g$. Once we expose components at successive sites of $P$, the hit kernel is a sum of averages of outer products of single pair rows. Thus it is positive semidefinite and the off-diagonal bound of~\cite[Lemma~5.3]{Goel} holds as well. This gives the distance-$d$ bound $C A_d$ of~\cite[Lemma~5.1]{Goel}, and its boundary sum relies only on local cube averages and the power bounds, yielding~\cite[(5.3)]{Goel}. For~\cite[(5.4)]{Goel}, we apply the finite-graph positive prediction bound~\cite[Theorem~4.6]{Huang}: our enclosing-shell comparison bounds the second moment of a bulk spin's conditional mean at distance $l$ by $C A_l$, so deleting sites at distance $\ge l$ from $z+E_l$ adds $\le C$ to $K_l(J;z)$ since each extra pair loss is $\le C A_l$ and $\sum_{u\le l}(u/l)^{\nu_0}$ over dyadic sides $u$ is bounded.
+
+In~\cite[Lemma~5.2]{Goel}, we replace one use of exact translation invariance in the passing-cube argument for~\cite[(5.7)]{Goel}: for $z,w$ in the same side-$v$ subcube ($v\le u$) of a side-$u$ cube $B$, we have
+\[
+ |G_F(w,V_B)-G_F(z,V_B)|\le C(v/u)A_u+2r^{-100}
+ \le C'(v/u)A_u .
+\]
+Here we get that bound by translating in the infinite law and summing over the symmetric difference, which meets each dyadic shell of radius $h$ in $\le C\min(h^3,vh^2)$ sites; summation uses $p_+<2$, and the last absorption uses $v\ge1$ and $u\le C_*r$. The leading coefficient $1$ in the visit moment comparison, including the middle-row second moment, is preserved with normalizing rows from $F$, while~\eqref{eq:bulk} bounds all remaining losses and diagonal moments. The same iteration and first-failure count then give~\cite[(5.7)]{Goel}. In the layer iteration for~\cite[(5.5)]{Goel}, we need the small conditional second moment on the preceding layer of ordinary bulk sites, whereas the opposite factor is the prediction of the given mark, which may be $g$ since every layer separates the inside from $g$. Thus we prove~\eqref{eq:g-55} and~\eqref{eq:g-56} (Lemma~\ref{lem:ghostmarks}\textup{(i)}) with $g$ allowed as an outside mark.
+
+In~\cite[Lemma~5.4]{Goel}, the auxiliary pinning spin is distinct from $g$. On $z+E_l$, for fixed sufficiently large $L$ the outer target outside $Q_{Ll}(z)$ costs $\le C\sqrt{A_{Ll}}$ and the inner target inside $Q_{\lfloor l/L\rfloor}(z)$ costs $\le C A_l/\sqrt{A_{\lfloor l/L\rfloor}}$. We take both from~\cite[Theorem~14.4 and Lemma~14.6]{Huang} transferred by Theorem~\ref{prop:p1-transfer} on ordinary bulk sites, and for $g$ in the exterior we use our fixed-volume comparison above, taking the box large at fixed scales before deletions. These estimates replace the critical inputs to~\cite[(5.9)--(5.10)]{Goel}. All comparisons after adding the spin use only the separator, positivity, and~\cite[Corollary~1.3]{DSS}, giving~\eqref{eq:g-59-510} (Lemma~\ref{lem:ghostmarks}\textup{(ii)}). For~\eqref{eq:localpin}, we subdivide $P$ as in~\cite[\S6.1]{Goel} with $D=\lceil D_0 K_s(H;z)^{1/p_-}\rceil$. Each subpatch shifts the band by $\le C A_s/\sqrt{A_{\lfloor s/D\rfloor}}$. That shift is small enough for~\eqref{eq:g-59-510} once $D_0$ is large, and we sum over $O(D^3)$ pieces via~\cite[Theorem~1.1]{DSS}. When $s<2D$ we use singletons and~\eqref{eq:g-56}, where band averages are $\le C A_s$. Thus we prove the polynomial loss bound of Lemma~\ref{lem:depletedpin} at any outside mark. Finally, the two exact finite-graph orders of erasure in~\cite[Proposition~5.5]{Goel} combine~\cite[(5.3)]{Goel}, \eqref{eq:g-56}, and~\eqref{eq:g-59-510} so that we get~\eqref{eq:g-511} (Lemma~\ref{lem:ghostmarks}\textup{(iii)}).
+
+\paragraph{Loss tails, regularity, and proof of Lemma~\ref{lem:ghostmarks}\textup{(iv)}}
+Next we verify the exponential loss tail for one band and for the separated bands of~\cite[Lemma~7.6]{Goel}. For a collection indexed by $\mathcal I$, we let $B_*$ be the sum of its nonnegative positive semidefinite test matrices from~\cite[Lemma~7.6]{Goel}, including any prescribed grid translations, so that contracting $B_*$ with $G_F-G_{F-D}$ gives $\sum (K_l(F-D)-1)$. On their joint support, \eqref{eq:p1-star} and our $r^{-100}$ accuracy give $G_F\le(1+C\delta)G_c$ entrywise for fixed $\delta>0$ and sufficiently large $r$. Every term in the trace expansion is nonnegative, so from~\cite[(12.2), (12.12)]{Huang} we have
+\[
+ \operatorname{tr}(B_* G_F B_* G_F)
+ \le C^2\operatorname{tr}(B_* G_c B_* G_c)\le C'|\mathcal I|,
+ \qquad
+ \|G_F^{1/2} B_* G_F^{1/2}\|_{\rm op}\le C' .
+\]
+Here we get the operator-norm bound by taking the spectral radius of $B_*G_F$ on the finite support: entrywise domination of nonnegative matrices implies domination of all powers, and the nonzero eigenvalues of $B_*G_F$ agree with those of the symmetric product $G_F^{1/2}B_*G_F^{1/2}$.
+
+Now we give the finite-graph exponential bound adapting~\cite[Lemma~12.1]{Huang}, which shows why we need no domination of the $g$-row. On $F$, for any symmetric entrywise nonnegative matrix $B$, we set
+\[
+ Q(X)=X^\top B X,\qquad
+ L^2=\operatorname{tr}(B G_F B G_F),\qquad
+ \lambda=\|G_F^{1/2}B G_F^{1/2}\|_{\rm op}.
+\]
+Then we sample two independent spin configurations $X,X'$ on $F$ with independent ghost signs and write $S=(X+X')/2$ and $D_0=(X-X')/2$. Given the support of $S$, the two sign systems on complementary vertex sets are independent zero-field ferromagnets with doubled couplings. By~\cite[Lemma~9.1]{Huang}, the support law is positively associated since its weight is proportional to the product of the two induced partition functions, each log-supermodular in its vertex set by Griffiths' inequality. Conditional expectations of products of $S$ coordinates increase with that support while those of $D_0$ coordinates decrease, so that the expectation of any mixed product is $\le$ the product of the separate expectations. When we expand in $X,X'$, take absolute values, and apply~\cite[(2.13)]{Huang} on each copy, each separate moment is bounded by the Wick sum with covariance $G_F$.
+
+Since $B$ is entrywise nonnegative, when we compare termwise we see that the even moments of $S^\top B D_0$ and $X^\top B X'$ are bounded by those of $Z^\top B Z'$ for independent centered Gaussians of covariance $G_F$. Then we let $\lambda_j$ be the singular values of $G_F^{1/2} B G_F^{1/2}$ and condition on the first Gaussian, so that the Gaussian exponential moment at $v$ is
+\[
+ \prod_j(1-v^2\lambda_j^2)^{-1/2}\le e^{C v^2 L^2} \qquad (|v|\lambda\le 1/2).
+\]
+The hyperbolic cosine series then bounds both spin exponential moments by $2e^{C v^2 L^2}$. Since $Q(X)-Q(X')=4S^\top B D_0$, Jensen's inequality in $X'$ gives the same form of bound for $Q(X)-\mathbb E Q(X)$ with adjusted constants. Once we expand $Q((X+X')/\sqrt2)$ as the average of $Q(X),Q(X')$ plus $X^\top B X'$ and apply H\"older's inequality, we get
+\[
+ \mathbb E\exp\{v(\mathbb E Q(X)-Q((X+X')/\sqrt2))\}
+ \le C e^{C v^2 L^2}\qquad (|v|\lambda\le c).
+\]
+
+Conditional on the deleted component $D$, we take two independent spin samples $U,U'$ on $F-D$ extended by zero, so that $Q((U+U')/\sqrt2)$ has conditional mean $B:G_{F-D}$ in entrywise contraction. By Jensen's inequality and the finite two-copy identity~\cite[(2.9)]{Huang}, for $0\le v\lambda\le c$ we have
+\begin{align*}
+ &\int \exp\{v B:(G_F-G_{F-D})\}\,W_F(i,j)(dD)\\
+ &\quad\le \mathbb E\left[
+ 2(D_0)_i(D_0)_j
+ \exp\{v(\mathbb E Q(X)-Q((X+X')/\sqrt2))\}\right]
+ \le C e^{C v^2 L^2},
+\end{align*}
+where the last step uses only $|2(D_0)_i(D_0)_j|\le2$, which holds also when one mark is $g$. When we set $B=B_*$ for one translated band or the separated family at a fixed sufficiently small $v=c'>0$, we obtain
+\[
+ \int \exp\Big(c'\sum_{l\in\mathcal I}(K_l(F-D)-1)\Big)
+                 W_F(i,j)(dD)\le C e^{C|\mathcal I|}.
+\]
+In particular, the single-band tail used in~\eqref{eq:reverse} holds at every center needed there. That finishes the proof of Lemma~\ref{lem:depletedpin}.
+
+Now we verify the replacement of~\cite[(F2)]{Goel} across~\cite[\S7]{Goel}. In~\cite[Definition~7.1]{Goel}, we take inner label $(x,a;y,b)$ and outer labels $(a',0;g,y')$, so that we retain $x,y$ inside and $a',g$ outside with $g$ exterior to every local band. For large $r$, we have $200 r^{1-3\eta}\le r^{1-5\eta/2}$ and all outer marks lie beyond $r^{1-\eta/2}$. At fixed $t,\beta$ we choose the box large enough that both finite masses are $\ge r^{-C_0}/2$ and increase the floor exponent by $1$.
+\begin{itemize}
+\item In~\cite[Lemma~7.7]{Goel}, we bound the discarded weight from our exponential loss tail above and $|\Lambda|\le r^{C_0}$, since every exposed pair has mass $\le 1$. Here $g$ contributes one mark per label and we never call~\cite[(F2)]{Goel} on the $g$-row.
+\item In~\cite[Lemmas~7.8--7.10]{Goel}, we replace every call to~\cite[(F1)]{Goel} by~\eqref{eq:g-56}, which allows exterior mark $g$, while every call to~\cite[(F2)]{Goel} applies only to ordinary pairs within or between neighboring bands via~\eqref{eq:bulk}, and the logarithmic endpoint estimates use only the polynomial floors $r^{-L'}$ ($L'=3C_0+1$, as in~\cite[Lemma~7.7]{Goel}) supplied by $r^{-C_0}/2$.
+\item In~\cite[Lemma~7.11]{Goel}, we rely only on ordinary pair bounds and local row sums on the mesh of $E_l$ from~\eqref{eq:bulk} together with~\cite[(2.8)]{Huang} for arbitrary endpoints $i,j$, so that~\eqref{eq:g-71} (Lemma~\ref{lem:ghostmarks}\textup{(iv)}) holds with $j=g$.
+\end{itemize}
+From~\cite[Proposition~7.3 and Corollary~7.5]{Goel}, we therefore obtain a common regular index with constants chosen in the order of~\cite[\S8.2]{Goel}.
+
+\paragraph{The two cuts, connecting tubes, and proof of Lemma~\ref{lem:ghostmarks}\textup{(v)} and Proposition~\ref{prop:remote}}
+Next we check each lemma of~\cite[\S8]{Goel} and every call to~\cite[(F2)]{Goel} in the same way:
+\begin{itemize}
+\item In~\cite[Lemma~8.2]{Goel}, we apply Theorem~\ref{prop:p1-transfer}(iv) for the log cross ratio of an inner cube against its distant exterior. In the vacant-cut formula, two component unions $S_1,S_2$ carry interaction factor
+\[
+ \left(\frac{Z_{J-S_1-S_2} Z_J}{Z_{J-S_1}Z_{J-S_2}}\right)^2 .
+\]
+Once we normalize the a priori spin measure, each deletion multiplies the weight by a positive function of the removed sites and their neighbors. Even when $g\in S_2$, those two functions have separated supports since the neighbors of $g$ lie outside $Q_{100N_{\mathrm{out}}}$, so that factor stays between two strictly positive constants, irrespective of the cardinality or probability of the outer observation. Also~\cite[Lemma~8.3]{Goel} is our far-deletion bound from Lemma~\ref{lem:depletedpin}.
+\item In~\cite[Lemma~8.4]{Goel}, all reflections lie inside an intact homogeneous cube, so~\cite[(8.2)]{Goel} holds for $\beta\ge\beta_c$ since reflected bond pairs share coupling $\beta$ and no bond incident to $g$ is reflected. For the pair floor after~\cite[(8.2)]{Goel}, when we isolate an interior cube of radius $\lfloor R/2\rfloor$ the cost is $O(A_R)$ in its central quarter by~\cite[(5.4)]{Goel} and the surrounding-shell prediction. That cost is below half the bulk floor~\eqref{eq:bulk} at distances $\asymp cR$ for small $c$. Once we combine local row sums from~\eqref{eq:bulk} with the two-visit bound~\cite[(2.8)]{Huang} for an arbitrary outside endpoint, we get~\eqref{eq:g-83} (Lemma~\ref{lem:ghostmarks}\textup{(v)}) also when $z'=g$.
+\item For two radius-$h$ patches at separation $d\ge C h$, the two-ghost odds bound and~\cite[Lemma~5.3]{Goel} show that the double-vacuum hit probability is $\le C(A_d/A_h)^2$, so~\cite[Lemma~8.6]{Goel} is $O(\lambda^{2p_--2})$ at fixed relative clearance.
+\item In~\cite[Lemma~8.7]{Goel}, the distant pin bounds act at ordinary sites of the testing bands of radii $l_-,l_+$, where a radius-$2\rho u$ patch on a scale-$u$ tube costs $\le C A_{l_\pm}/\sqrt{A_{\lfloor\rho u\rfloor}}$ at fixed $l_\pm/u$. When we apply~\eqref{eq:g-59-510} to each endpoint (including $g$) together with the regular row bound and~\eqref{eq:g-71}, we get relative cost $C\rho^{p_-}$ per patch, or $C\rho^{p_--1}$ once we cover the segment. Hence a small fixed $\rho$ is enough with $g$ as a row mark.
+\item In~\cite[Lemmas~8.8 and~8.9]{Goel}, the outer retained marks are $a'$ and $g$, so that the discarded marks in $\Gamma_1,\Gamma_2$ of~\cite[Corollary~8.10]{Goel} are $0,y'$ inside the smaller cuts while the inner discarded marks $a,b$ are at distance $\asymp r$. All four discarded-row upper bounds in~\cite[Corollary~8.10]{Goel} thus apply only to ordinary bulk sites and are supplied by~\eqref{eq:bulk}. First we carry out the first cut via~\eqref{eq:g-56} and the relative tube bound on the original arms, and then the second via~\eqref{eq:g-511} once we remove the first replacement. Here the replacement from $g$ must avoid both the reserved tube from the first tip and the inner prohibited cube, so that it satisfies both restrictions of~\cite[Proposition~5.5]{Goel} and we obtain outer weight $\ge c O_F$ and inner weight $\ge c I_F A_u^2/A_r^2$ at the common scale $u$, where $I_F,O_F$ are the finite-volume versions of $I,O$.
+\item Every connecting window of~\cite[Lemma~8.11]{Goel} is strictly inside $Q_r$ for large $r$ and avoids both retained outer marks. The last two joins of~\cite[\S8.6]{Goel} each give a factor $c/A_u$ via~\eqref{eq:g-83}. Erasure and reverse exposure are finite vacant-cut identities, \cite[Lemma~8.6]{Goel} bounds erasure, and~\cite[Lemma~8.2]{Goel} separates the inner and outer unions.
+\end{itemize}
+Thus we obtain $c I_F O_F/A_r^2$. That confirms that we do not need $|b'|\le r^{C_0}$ on the second outer mark in~\cite[Proposition~8.1]{Goel} when $b'=g$: $g$ enters solely as an exterior mark while $|\Lambda|\le r^{C_0}$ remains. Since all local bounds hold uniformly on $[\beta_c+t/2,\beta_c+t]$ by Remark~\ref{rem:p1-window}, $c,t_0$ depend only on $\eta,C_0,\alpha$, and taking the finite-volume limit at fixed $t,\beta$ via~\eqref{eq:four-marks} yields~\eqref{eq:join}.
+\hfill$\square$
+
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result in this paper and assumes full responsibility for its correctness.
+
+\begin{thebibliography}{13}
+
+\bibitem{ADS}
+M.~Aizenman, H.~Duminil-Copin, and V.~Sidoravicius,
+\emph{Random currents and continuity of Ising model's spontaneous magnetization},
+Commun. Math. Phys. \textbf{334} (2015), 719--742, doi:10.1007/s00220-014-2093-y, arXiv:1311.1937v3.
+
+\bibitem{Biskup}
+M.~Biskup,
+\emph{Reflection positivity and phase transitions in lattice spin models},
+in \emph{Methods of Contemporary Mathematical Statistical Physics},
+Lecture Notes in Mathematics \textbf{1970}, Springer, 2009, pp.~1--86, arXiv:math-ph/0610025v2.
+
+\bibitem{CLMX}
+C.-M.~Chang, R.~Liu, W.-J.~Ma, and F.~Xu,
+\emph{From the 3D lattice Ising model to the Ising CFT. II. A unique conformal field theory},
+preprint, December 16, 2026, \url{https://hexagonmath.org/2612.03251v1}
+
+\bibitem{DSS}
+J.~Ding, J.~Song, and R.~Sun,
+\emph{A new correlation inequality for Ising models with external fields},
+Probab. Theory Relat. Fields \textbf{186} (2023), 477--492, doi:10.1007/s00440-022-01132-1, arXiv:2107.09243v3.
+
+\bibitem{DC22}
+H.~Duminil-Copin,
+\emph{100 years of the (critical) Ising model on the hypercubic lattice},
+in \emph{Proceedings of the International Congress of Mathematicians 2022}, Vol.~1, EMS Press, 2023, pp.~164--210, doi:10.4171/ICM2022/204, arXiv:2208.00864.
+
+\bibitem{DCT}
+H.~Duminil-Copin and V.~Tassion,
+\emph{A new proof of the sharpness of the phase transition for Bernoulli percolation and the Ising model},
+Commun. Math. Phys. \textbf{343} (2016), 725--745, doi:10.1007/s00220-015-2480-z (Correction: Commun. Math. Phys. \textbf{359} (2018), 821--822), arXiv:1502.03050v2.
+
+\bibitem{Goel}
+D.~Goel,
+\emph{Thermal critical exponents and hyperscaling proved for 3D Ising magnets},
+preprint, December 17, 2026, \url{https://hexagonmath.org/2612.03280} and \url{https://doi.org/10.5281/zenodo.25316854}
+
+\bibitem{Huang}
+T.~C.~Huang,
+\emph{Construction of the three-dimensional Ising conformal field theory},
+preprint, December 15, 2026, \url{https://hexagonmath.org/2612.02399v1}
+
+\bibitem{Kadanoff66}
+L.~P.~Kadanoff,
+\emph{Scaling laws for Ising models near $T_c$},
+Physics Physique Fizika \textbf{2} (1966), 263--272, doi:10.1103/PhysicsPhysiqueFizika.2.263.
+
+\bibitem{LMX}
+X.~Li, W.~Mei, and A.~Xia,
+\emph{Scaling relations for the three-dimensional Ising model},
+preprint, December 16, 2026, arXiv:2612.27027v1.
+
+\bibitem{Raoufi}
+A.~Raoufi,
+\emph{Translation-invariant Gibbs states of the Ising model: general setting},
+Ann. Probab. \textbf{48} (2020), 760--777, doi:10.1214/19-aop1374, arXiv:1710.07608v1.
+
+\bibitem{Simon84}
+B.~Simon,
+\emph{Fifteen problems in mathematical physics},
+in \emph{Perspectives in Mathematics: Anniversary of Oberwolfach 1984},
+Birkh\"auser, Basel, 1984, pp.~423--454.
+
+\bibitem{Widom65}
+B.~Widom,
+\emph{Equation of state in the neighborhood of the critical point},
+J. Chem. Phys. \textbf{43} (1965), 3898--3905, doi:10.1063/1.1696618.
+
+\end{thebibliography}
+\end{document}
+
