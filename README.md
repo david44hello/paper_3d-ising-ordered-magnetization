@@ -1,12 +1,13 @@
 # The Spontaneous Magnetization of the 3D Ising Model Vanishes with Exponent Δ/(3−E)
 
 **Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Version:** v4  
+**Version:** v5  
 **Permanent record:** https://mathpreprints.org/RVIJG.XPKDM  
+**Preprint (Zenodo, v5):** https://doi.org/10.5281/zenodo.25549398  
 **Preprint (Zenodo, v4):** https://doi.org/10.5281/zenodo.25542439  
 **All versions (Zenodo):** https://doi.org/10.5281/zenodo.25367927
 
-[Read the v4 paper](paper/3d_ising_ordered_magnetization_v4.pdf) · [v4 LaTeX source](paper/3d_ising_ordered_magnetization_v4.tex)
+[Read the v5 paper](paper/3d_ising_ordered_magnetization_v5.pdf) · [v5 LaTeX source](paper/3d_ising_ordered_magnetization_v5.tex)
 
 ## Abstract
 
